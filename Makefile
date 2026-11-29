@@ -99,9 +99,6 @@ package: ##@release Build the mod zip for the mod portal into build/
 # so commits made after it are left out and it can be run from any commit.
 RELEASE_NAME:=$(PROJECT_NAME)_$(LAST_VERSION)
 RELEASE_SRC:=$(PACKAGE_DIR)/release-src
-GH?=gh
-# The tag released before the latest one, where the release notes start. Empty for the first release.
-PREVIOUS_TAG=$(shell git describe --match "v*" --exclude "*-*" --tags --abbrev=0 "$(LAST_TAG)^" 2>/dev/null)
 
 release: ##@release Publish the latest tag as a GitHub release, packaged from that tag (requires gh)
 	@echo Releasing $(LAST_TAG)
@@ -111,34 +108,24 @@ release: ##@release Publish the latest tag as a GitHub release, packaged from th
 	$(call copy-mod,$(PACKAGE_DIR)/$(RELEASE_NAME),$(RELEASE_SRC),$(LAST_VERSION))
 	$(call zip-package,$(RELEASE_NAME))
 	rm -rf "$(RELEASE_SRC)"
-	"$(GH)" release create "$(LAST_TAG)" "$(PACKAGE_DIR)/$(RELEASE_NAME).zip" --verify-tag --title "$(LAST_TAG)" \
-		--generate-notes $(if $(PREVIOUS_TAG),--notes-start-tag "$(PREVIOUS_TAG)")
+	gh release create "$(LAST_TAG)" "$(PACKAGE_DIR)/$(RELEASE_NAME).zip" --verify-tag --title "$(LAST_TAG)" --generate-notes
 
-RELEASE_BRANCH?=stable
 CHANGELOG:=$(MOD_SRC)/changelog.txt
 
-# Releases the unreleased changelog entry as version $(1). The entry is headed with the version
-# in a commit of its own, which is tagged, so the tag holds the real version. The next unreleased
-# entry is started in a commit after it. Everything is checked before anything is changed.
+# Releases the unreleased changelog entry as version $(1): the entry gets the version and date
+# and is tagged, then the next entry is started and everything is pushed and published.
+# The temporary file is kept out of src, so a failed release leaves nothing that would be built.
 define cut-release
-	@test "$$(git branch --show-current)" = "$(RELEASE_BRANCH)" || { echo "Releases are made from $(RELEASE_BRANCH)"; exit 1; }
-	@test -z "$$(git status --porcelain --untracked-files=no)" || { echo "Commit or discard your changes first"; exit 1; }
-	git fetch origin
-	@test "$$(git rev-parse HEAD)" = "$$(git rev-parse "origin/$(RELEASE_BRANCH)")" || { echo "$(RELEASE_BRANCH) differs from origin/$(RELEASE_BRANCH), pull or push first"; exit 1; }
-	@if git rev-parse -q --verify "refs/tags/v$(1)" >/dev/null; then echo "v$(1) already exists"; exit 1; fi
-	@awk -v version="$(1)" -f scripts/changelog-stamp.awk "$(CHANGELOG)" >/dev/null
-	@"$(GH)" auth status >/dev/null || { echo "$(GH) is needed to publish, and has to be logged in"; exit 1; }
-	@echo Releasing v$(1)
-	awk -v version="$(1)" -v date="$$(date +%Y-%m-%d)" -f scripts/changelog-stamp.awk "$(CHANGELOG)" > "$(CHANGELOG).tmp"
-	mv "$(CHANGELOG).tmp" "$(CHANGELOG)"
+	@test "$$(git branch --show-current)" = "stable" || { echo "Releases are made from stable"; exit 1; }
+	awk -v version="$(1)" -v date="$$(date +%Y-%m-%d)" -f scripts/changelog-stamp.awk "$(CHANGELOG)" > changelog.tmp
+	mv changelog.tmp "$(CHANGELOG)"
 	git commit -m "docs(changelog): $(1)" "$(CHANGELOG)"
 	git tag "v$(1)"
-	{ head -n 1 "$(CHANGELOG)" && echo 'Version: $$(VERSION)' && cat "$(CHANGELOG)"; } > "$(CHANGELOG).tmp"
-	mv "$(CHANGELOG).tmp" "$(CHANGELOG)"
+	{ head -n 1 "$(CHANGELOG)" && echo 'Version: $$(VERSION)' && cat "$(CHANGELOG)"; } > changelog.tmp
+	mv changelog.tmp "$(CHANGELOG)"
 	git commit -m "docs(changelog): start the next entry" "$(CHANGELOG)"
-	git push --atomic origin "$(RELEASE_BRANCH)" "v$(1)" || { echo "Nothing was published. Once the push works: git push --atomic origin $(RELEASE_BRANCH) v$(1) && make release"; exit 1; }
+	git push --atomic origin stable "v$(1)"
 	$(MAKE) release
-	@echo "Released v$(1). Merge $(RELEASE_BRANCH) back into dev."
 endef
 
 .PHONY: release-patch release-minor release-major
