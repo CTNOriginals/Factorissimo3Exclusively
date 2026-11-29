@@ -100,6 +100,7 @@ package: ##@release Build the mod zip for the mod portal into build/
 RELEASE_NAME:=$(PROJECT_NAME)_$(LAST_VERSION)
 RELEASE_SRC:=$(PACKAGE_DIR)/release-src
 RELEASE_NOTES:=$(PACKAGE_DIR)/release-notes.md
+GH?=gh
 
 release: ##@release Publish the latest tag as a GitHub release, packaged from that tag (requires gh)
 	@echo Releasing $(LAST_TAG)
@@ -110,4 +111,42 @@ release: ##@release Publish the latest tag as a GitHub release, packaged from th
 	$(call zip-package,$(RELEASE_NAME))
 	awk -v version="$(LAST_VERSION)" -f scripts/changelog-notes.awk "$(RELEASE_SRC)/$(MOD_SRC)/changelog.txt" > "$(RELEASE_NOTES)"
 	rm -rf "$(RELEASE_SRC)"
-	gh release create "$(LAST_TAG)" "$(PACKAGE_DIR)/$(RELEASE_NAME).zip" --verify-tag --title "$(LAST_TAG)" --notes-file "$(RELEASE_NOTES)"
+	"$(GH)" release create "$(LAST_TAG)" "$(PACKAGE_DIR)/$(RELEASE_NAME).zip" --verify-tag --title "$(LAST_TAG)" --notes-file "$(RELEASE_NOTES)"
+
+RELEASE_BRANCH?=stable
+CHANGELOG:=$(MOD_SRC)/changelog.txt
+
+# Releases the unreleased changelog entry as version $(1). The entry is headed with the version
+# in a commit of its own, which is tagged, so the tag holds the real version. The next unreleased
+# entry is started in a commit after it. Everything is checked before anything is changed.
+define cut-release
+	@test "$$(git branch --show-current)" = "$(RELEASE_BRANCH)" || { echo "Releases are made from $(RELEASE_BRANCH)"; exit 1; }
+	@test -z "$$(git status --porcelain --untracked-files=no)" || { echo "Commit or discard your changes first"; exit 1; }
+	git fetch origin
+	@test "$$(git rev-parse HEAD)" = "$$(git rev-parse "origin/$(RELEASE_BRANCH)")" || { echo "$(RELEASE_BRANCH) differs from origin/$(RELEASE_BRANCH), pull or push first"; exit 1; }
+	@if git rev-parse -q --verify "refs/tags/v$(1)" >/dev/null; then echo "v$(1) already exists"; exit 1; fi
+	@awk -v version="$(1)" -f scripts/changelog-stamp.awk "$(CHANGELOG)" >/dev/null
+	@"$(GH)" auth status >/dev/null || { echo "$(GH) is needed to publish, and has to be logged in"; exit 1; }
+	@echo Releasing v$(1)
+	awk -v version="$(1)" -v date="$$(date +%Y-%m-%d)" -f scripts/changelog-stamp.awk "$(CHANGELOG)" > "$(CHANGELOG).tmp"
+	mv "$(CHANGELOG).tmp" "$(CHANGELOG)"
+	git commit -m "docs(changelog): $(1)" "$(CHANGELOG)"
+	git tag "v$(1)"
+	{ head -n 1 "$(CHANGELOG)" && echo 'Version: $$(VERSION)' && cat "$(CHANGELOG)"; } > "$(CHANGELOG).tmp"
+	mv "$(CHANGELOG).tmp" "$(CHANGELOG)"
+	git commit -m "docs(changelog): start the next entry" "$(CHANGELOG)"
+	git push --atomic origin "$(RELEASE_BRANCH)" "v$(1)" || { echo "Nothing was published. Once the push works: git push --atomic origin $(RELEASE_BRANCH) v$(1) && make release"; exit 1; }
+	$(MAKE) release
+	@echo "Released v$(1). Merge $(RELEASE_BRANCH) back into dev."
+endef
+
+.PHONY: release-patch release-minor release-major
+
+release-patch: ##@release Date and tag the unreleased changelog entry as a patch, then publish it
+	$(call cut-release,$(VERSION))
+
+release-minor: ##@release Date and tag the unreleased changelog entry as a minor version, then publish it
+	$(call cut-release,$(MAJOR).$(NEXT_MINOR).0)
+
+release-major: ##@release Date and tag the unreleased changelog entry as a major version, then publish it
+	$(call cut-release,$(NEXT_MAJOR).0.0)
