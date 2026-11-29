@@ -61,6 +61,10 @@ git clone --recursive https://github.com/CTNOriginals/Factorissimo3Exclusively.g
 
 Requires `make`, `git` and `awk`. `make package` uses `zip`, or the `tar.exe` that comes with Windows when `zip` is missing.
 
+### Changelog
+
+Changes go into the entry at the top of `mod/changelog.txt`, which has `Version: $(VERSION)` until it is released. Builds fill in the current version. When releasing, replace it with the version being tagged and add the `Date:` line, before tagging. `make release` fails when that was forgotten.
+
 ### Editing the map
 
 The map editor only opens scenarios from the user scenarios folder, and saving writes its loaded copy of the scripts back there. So the map is edited in a copy, and only the map files are brought back into `src`:
