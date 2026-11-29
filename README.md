@@ -4,6 +4,10 @@ A scenario that starts you on a [Factorissimo 3](https://mods.factorio.com/mod/f
 
 Inspired by [this video](https://www.youtube.com/watch?v=maxsZF-rsb4).
 
+Screenshots of the scenario, at the start and early in the game (click for full size):
+
+[![The empty factory floor at the start](https://raw.githubusercontent.com/CTNOriginals/Factorissimo3Exclusively/main/screenshots/preview/factory-floor.jpg)](https://raw.githubusercontent.com/CTNOriginals/Factorissimo3Exclusively/main/screenshots/factory-floor.png) [![The factory floor early in the game](https://raw.githubusercontent.com/CTNOriginals/Factorissimo3Exclusively/main/screenshots/preview/early-game.jpg)](https://raw.githubusercontent.com/CTNOriginals/Factorissimo3Exclusively/main/screenshots/early-game.png)
+
 ## Features
 
 - Start on a floor that copies the biggest factory building, with nothing else in the world
