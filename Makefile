@@ -2,7 +2,7 @@
 include ./.make/main.mk
 
 SCENARIO_NAME?=$(PROJECT_NAME)
-SCENARIO_SRC:=src
+SCENARIO_SRC:=src/scenarios/$(SCENARIO_NAME)
 
 # Only the paths set in .env are passed to factorio, so it (or a launcher) uses its own defaults for the rest.
 # This is evaluated before the defaults below are filled in.

@@ -1,5 +1,6 @@
--- The scenario script. A saved game only keeps src/control.lua, which runs this file from the mod,
+-- The scenario script. A saved game only keeps the scenario's control.lua, which runs this file from the mod,
 -- so the require paths here are the mod's and updating the mod updates every game.
+-- Saved games require this file by its path, so it has to stay at the root of the mod under this name.
 
 local handler = require("event_handler")
 
