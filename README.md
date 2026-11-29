@@ -46,7 +46,7 @@ The research screen still shows the vanilla requirement, since that text can onl
 
 ## Configuration
 
-The allowed resources, feed rates, fluid costs, research goals and spawn point are in [`shared/config.lua`](src/shared/config.lua). A game keeps the scripts it was started with, so changes only apply to new games.
+The allowed resources, feed rates, fluid costs, research goals and spawn point are in [`shared/config.lua`](https://github.com/CTNOriginals/Factorissimo3Exclusively/blob/main/src/shared/config.lua). A game keeps the scripts it was started with, so changes only apply to new games.
 
 ## Development
 
@@ -75,7 +75,7 @@ Inside the editor, these commands set up the map:
 ## Known issues
 
 - The main floor imitates a factory but is not one: it follows the lights and greenhouse upgrades, but does not get the construction robots Factorissimo gives its factories.
-- Solar panels only work after the greenhouse upgrade, which only exists with Space Age, like inside Factorissimo's factories. Factories built on the floor then get a quarter of the planet's solar power instead of half. This includes portable solar panels in armor, see [Optional mods](#optional-mods).
+- Solar panels only work after the greenhouse upgrade, which only exists with Space Age, like inside Factorissimo's factories. Factories built on the floor then get a quarter of the planet's solar power instead of half. This includes portable solar panels in armor, see Optional mods above.
 - Not tested with Space Age. It may work, but other planets and space platforms are untested.
 - Not tested in multiplayer.
 - Inputs always feed normal quality resources.
@@ -91,4 +91,4 @@ The AI also did not work from scratch. The project structure, the make tooling (
 
 ## License
 
-BSD 3-Clause, see [LICENSE.md](LICENSE.md)
+BSD 3-Clause, see [LICENSE.md](https://github.com/CTNOriginals/Factorissimo3Exclusively/blob/main/LICENSE.md)
