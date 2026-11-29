@@ -73,6 +73,8 @@ Requires `make`, `git` and `awk`. `make package` uses `zip`, or the `tar.exe` th
 
 A save keeps a copy of the scenario's scripts, which updating the mod leaves as they were. So the scenario's `src/control.lua` only runs `mod/scenario.lua`, and all code and strings live in `mod`. Keep it that way, anything else in `src` is stuck in the games already started.
 
+The mod's code only runs in games started from the scenario, so it has no `control.lua`. Its prototypes and locale are loaded in every game though, so give new names there a prefix, like the `f3e-` locale sections.
+
 A change that needs a running game to be adjusted gets a step at the end of the list in `mod/runtime/migrations/init.lua`. A step has to be safe to run twice. Steps run when the mod version changed, which also goes for the scenario map: it carries the storage it was saved with.
 
 ### Changelog
