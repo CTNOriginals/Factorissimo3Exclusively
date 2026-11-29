@@ -70,6 +70,8 @@ M.gui.closeInputs = {
 M.commands = {}
 M.commands.setupInputs = "setup-inputs"
 M.commands.setupFloor = "setup-floor"
+---Brings the game up to date by hand
+M.commands.resync = "f3e-resync"
 
 -- Floor
 

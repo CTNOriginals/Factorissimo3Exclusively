@@ -62,6 +62,12 @@ local function updateAll()
 	end
 end
 
+---Forgets the unlocked inputs of every force and works them out again
+M.rebuild = function()
+	storage.unlockedInputs = nil
+	updateAll()
+end
+
 ---Returns the input if the force has unlocked it
 ---@param force LuaForce
 ---@param kind string

@@ -6,6 +6,8 @@ local handler = require("event_handler")
 -- Freeplay provides the starting items, the intro message and the rocket launch victory
 require("__base__/script/freeplay/control.lua")
 
+-- First, so the other scripts get an up to date game
+handler.add_lib(require("runtime.migrations.init"))
 handler.add_lib(require("runtime.freeplay"))
 handler.add_lib(require("runtime.floor"))
 handler.add_lib(require("runtime.spawn"))

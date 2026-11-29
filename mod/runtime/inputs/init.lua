@@ -337,4 +337,6 @@ return {
 	on_load = updateTickHandlers,
 	on_configuration_changed = scanAll,
 	events = events,
+	---Sorts every input combinator again, clearing what is not unlocked
+	rescan = scanAll,
 }

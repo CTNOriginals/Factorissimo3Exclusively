@@ -186,6 +186,16 @@ M.close = function(player)
 	return gui.combinator.valid and gui.combinator or nil
 end
 
+---Closes every open input gui
+M.closeAll = function()
+	for playerIndex in pairs(getStorage()) do
+		local player = game.get_player(playerIndex)
+		if player then
+			M.close(player)
+		end
+	end
+end
+
 ---Opens the gui for the combinator in place of the vanilla one
 ---@param player LuaPlayer
 ---@param entity LuaEntity
