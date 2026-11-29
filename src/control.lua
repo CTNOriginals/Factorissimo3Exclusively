@@ -1,15 +1,3 @@
-local handler = require("event_handler")
-
--- Freeplay provides the starting items, the intro message and the rocket launch victory
-require("__base__/script/freeplay/control.lua")
-
-handler.add_lib(require("runtime.freeplay"))
-handler.add_lib(require("runtime.floor"))
-handler.add_lib(require("runtime.spawn"))
-handler.add_lib(require("runtime.surfaces"))
--- Before the inputs, which need the unlocked resources
-handler.add_lib(require("runtime.inputs.unlocks"))
-handler.add_lib(require("runtime.inputs.init"))
-
--- Commands for building the scenario map
-require("runtime.editor")
+-- The only script a saved game keeps a copy of, so it never changes.
+-- Everything else is run from the mod, which makes updating the mod update the game.
+require("__factorissimo3-exclusively__/scenario")

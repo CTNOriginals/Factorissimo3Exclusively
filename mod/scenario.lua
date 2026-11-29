@@ -1,0 +1,18 @@
+-- The scenario script. A saved game only keeps src/control.lua, which runs this file from the mod,
+-- so the require paths here are the mod's and updating the mod updates every game.
+
+local handler = require("event_handler")
+
+-- Freeplay provides the starting items, the intro message and the rocket launch victory
+require("__base__/script/freeplay/control.lua")
+
+handler.add_lib(require("runtime.freeplay"))
+handler.add_lib(require("runtime.floor"))
+handler.add_lib(require("runtime.spawn"))
+handler.add_lib(require("runtime.surfaces"))
+-- Before the inputs, which need the unlocked resources
+handler.add_lib(require("runtime.inputs.unlocks"))
+handler.add_lib(require("runtime.inputs.init"))
+
+-- Commands for building the scenario map
+require("runtime.editor")
