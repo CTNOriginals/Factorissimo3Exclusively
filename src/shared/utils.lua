@@ -1,19 +1,5 @@
 local M = {}
 
----Returns a lookup table with every value of the list as a key
----@generic T
----@param list T[]
----@return {[T]: true}
-M.ToSet = function(list)
-	local set = {}
-
-	for _, value in ipairs(list) do
-		set[value] = true
-	end
-
-	return set
-end
-
 ---True if the player is in the map editor, where the commands for building the scenario are allowed.
 ---Prints a message saying so otherwise.
 ---@param player LuaPlayer

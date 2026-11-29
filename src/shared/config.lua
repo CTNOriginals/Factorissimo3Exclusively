@@ -5,28 +5,6 @@ local M = {}
 
 -- Inputs
 
----Items that may be fed onto belts, anything else is removed from the input combinators
-M.allowedItems = {
-	"iron-ore",
-	"copper-ore",
-	"coal",
-	"stone",
-	"uranium-ore",
-}
-
----Fluids that may be fed into pipes, anything else is removed from the input combinators
-M.allowedFluids = {
-	"water",
-	"crude-oil",
-}
-
----Resources that cost a fluid to bring in, like mining them does in vanilla.
----Picking one builds pipes around its combinator, which the fluid has to be delivered to.
----@type {[string]: InputCost}
-M.inputCosts = {
-	["uranium-ore"] = { fluid = "sulfuric-acid", amount = 1 },
-}
-
 ---Ticks between feeds of the active inputs
 M.feedInterval = 1
 
@@ -41,25 +19,11 @@ M.fluidRates = {
 	["crude-oil"] = 150,
 }
 
----Fluid per second for allowed fluids that are missing from fluidRates
+---Fluid per second for input fluids that are missing from fluidRates
 M.defaultFluidRate = 100
 
 ---Tiles around the player that the editor commands search, like /setup-inputs for wall gaps
 M.setupRadius = 64
-
--- Research
-
----Technologies that are researched by mining a resource, which is impossible here, get one of these goals instead.
----A goal is reached when the force has the amount stored: fluids in storage tanks, items in chests.
----@type ResearchGoal[]
-M.researchGoals = {
-	{ technology = "oil-processing", kind = "fluid", name = "crude-oil", amount = 50000 },
-	{ technology = "uranium-processing", kind = "item", name = "uranium-ore", amount = 500 },
-}
-
----Ticks between checks of the research goals.
----Keep it different from feedInterval and retryInterval, which are registered separately and would replace it.
-M.researchCheckInterval = 60
 
 -- Floor
 

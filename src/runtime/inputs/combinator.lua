@@ -1,17 +1,10 @@
 -- Reads and cleans up a single input combinator.
 
 local const = require("shared.constants")
-local config = require("shared.config")
 local utils = require("shared.utils")
-local research = require("runtime.research")
+local unlocks = require("runtime.inputs.unlocks")
 
 local M = {}
-
----@type {[InputKind]: {[string]: true}}
-local allowedSignals = {
-	item = utils.ToSet(config.allowedItems),
-	fluid = utils.ToSet(config.allowedFluids),
-}
 
 ---A signal without a type is an item, like in the game
 ---@param signal SignalID
@@ -20,14 +13,12 @@ local function getSignalType(signal)
 	return signal.type or "item"
 end
 
----True if the signal is an allowed resource that the force has unlocked
+---True if the signal is a resource that the force has unlocked
 ---@param signal SignalID
 ---@param force LuaForce
 ---@return boolean
 local function isAllowed(signal, force)
-	local kind = getSignalType(signal)
-	local names = allowedSignals[kind]
-	return names ~= nil and names[signal.name] == true and research.isUnlocked(force, kind, signal.name)
+	return unlocks.get(force, getSignalType(signal), signal.name) ~= nil
 end
 
 ---@param section LuaLogisticSection

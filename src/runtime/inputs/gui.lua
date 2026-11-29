@@ -1,10 +1,9 @@
 -- The gui of an input combinator, which replaces the vanilla one.
--- It only offers the allowed resources, so no other signal can be picked.
+-- It only offers the unlocked resources, so no other signal can be picked.
 
 local const = require("shared.constants")
-local config = require("shared.config")
 local combinator = require("runtime.inputs.combinator")
-local research = require("runtime.research")
+local unlocks = require("runtime.inputs.unlocks")
 
 local M = {}
 
@@ -74,22 +73,15 @@ local function buildTitlebar(frame)
 	})
 end
 
----Adds a button for the resource, if it exists and the force has unlocked it
 ---@param parent LuaGuiElement
----@param force LuaForce
 ---@param kind InputKind
 ---@param name string
-local function addChoice(parent, force, kind, name)
-	local prototype = prototypes[kind][name]
-	if not prototype or not research.isUnlocked(force, kind, name) then
-		return
-	end
-
+local function addChoice(parent, kind, name)
 	parent.add({
 		type = "sprite-button",
 		style = "slot_button",
 		sprite = kind .. "/" .. name,
-		tooltip = prototype.localised_name,
+		tooltip = prototypes[kind][name].localised_name,
 		tags = actionTags("select", { kind = kind, name = name }),
 	})
 end
@@ -100,11 +92,8 @@ end
 local function buildChoices(parent, force)
 	local choices = parent.add({ type = "table", style = "filter_slot_table", column_count = 8 })
 
-	for _, name in ipairs(config.allowedItems) do
-		addChoice(choices, force, "item", name)
-	end
-	for _, name in ipairs(config.allowedFluids) do
-		addChoice(choices, force, "fluid", name)
+	for _, source in ipairs(unlocks.list(force)) do
+		addChoice(choices, source.kind, source.name)
 	end
 
 	choices.add({
