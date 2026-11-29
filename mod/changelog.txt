@@ -1,4 +1,9 @@
 ---------------------------------------------------------------------------------------------------
+Version: 0.4.5
+Date: 2026-11-29
+  Compatibility:
+    - Added Personal Transformer2 as an optional dependency, to charge armor from the power network on the floor.
+---------------------------------------------------------------------------------------------------
 Version: 0.4.0
 Date: 2026-11-27
   Major Features:
