@@ -42,13 +42,21 @@ The list is worked out from the game's prototypes, so resources added by other m
 
 Mining is impossible in here, so a technology that asks for a resource to be mined is researched as soon as the resource unlocks and its prerequisites are done: oil processing and uranium processing.
 
+## Updating
+
+Update the mod and load your game: the scripts run from the mod, and the game is brought up to date on loading. If something seems to have been missed, an admin can run `/f3e-resync` to do that again.
+
+Bringing a game up to date can clear a resource from a combinator when its unlock rule changed, such as uranium ore without the electric mining drill researched.
+
+Games started on version 0.4.9 or earlier keep working, but a save keeps its own copy of the scripts it was started with, so they do not get new features.
+
 ## Optional mods
 
 - [Personal Transformer2](https://mods.factorio.com/mod/PersonalTransformer2) charges armor from the power network you stand in, on the main floor and inside factories. Portable solar panels do not work in here, so this is the way to power armor. It unlocks with chemical science.
 
 ## Configuration
 
-The feed rates and spawn point are in [`shared/config.lua`](https://github.com/CTNOriginals/Factorissimo3Exclusively/blob/stable/src/shared/config.lua). A game keeps the scripts it was started with, so changes only apply to new games.
+The feed rates and spawn point are in [`shared/config.lua`](https://github.com/CTNOriginals/Factorissimo3Exclusively/blob/stable/mod/shared/config.lua). It is read every time a game is loaded, and an update of the mod replaces your changes.
 
 ## Development
 
@@ -61,6 +69,12 @@ git clone --recursive https://github.com/CTNOriginals/Factorissimo3Exclusively.g
 
 Requires `make`, `git` and `awk`. `make package` uses `zip`, or the `tar.exe` that comes with Windows when `zip` is missing.
 
+### Layout
+
+A save keeps a copy of the scenario's scripts, which updating the mod leaves as they were. So the scenario's `src/control.lua` only runs `mod/scenario.lua`, and all code and strings live in `mod`. Keep it that way, anything else in `src` is stuck in the games already started.
+
+A change that needs a running game to be adjusted gets a step at the end of the list in `mod/runtime/migrations/init.lua`. A step has to be safe to run twice. Steps run when the mod version changed, which also goes for the scenario map: it carries the storage it was saved with.
+
 ### Changelog
 
 Changes go into the entry at the top of `mod/changelog.txt`, which has `Version: $(VERSION)` until it is released. Builds fill in the current version. When releasing, replace it with the version being tagged and add the `Date:` line, before tagging. `make release` fails when that was forgotten.
@@ -69,7 +83,7 @@ Changes go into the entry at the top of `mod/changelog.txt`, which has `Version:
 
 The map editor only opens scenarios from the user scenarios folder, and saving writes its loaded copy of the scripts back there. So the map is edited in a copy, and only the map files are brought back into `src`:
 
-1. `make edit` copies the scenario to the user scenarios folder
+1. `make edit` deploys the mod and copies the scenario to the user scenarios folder
 2. Open and save it in the map editor
 3. `make pull` copies the saved map back into `src`
 
