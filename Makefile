@@ -99,8 +99,9 @@ package: ##@release Build the mod zip for the mod portal into build/
 # so commits made after it are left out and it can be run from any commit.
 RELEASE_NAME:=$(PROJECT_NAME)_$(LAST_VERSION)
 RELEASE_SRC:=$(PACKAGE_DIR)/release-src
-RELEASE_NOTES:=$(PACKAGE_DIR)/release-notes.md
 GH?=gh
+# The tag released before the latest one, where the release notes start. Empty for the first release.
+PREVIOUS_TAG=$(shell git describe --match "v*" --exclude "*-*" --tags --abbrev=0 "$(LAST_TAG)^" 2>/dev/null)
 
 release: ##@release Publish the latest tag as a GitHub release, packaged from that tag (requires gh)
 	@echo Releasing $(LAST_TAG)
@@ -109,9 +110,9 @@ release: ##@release Publish the latest tag as a GitHub release, packaged from th
 	git archive "$(LAST_TAG)" | tar -x -C "$(RELEASE_SRC)"
 	$(call copy-mod,$(PACKAGE_DIR)/$(RELEASE_NAME),$(RELEASE_SRC),$(LAST_VERSION))
 	$(call zip-package,$(RELEASE_NAME))
-	awk -v version="$(LAST_VERSION)" -f scripts/changelog-notes.awk "$(RELEASE_SRC)/$(MOD_SRC)/changelog.txt" > "$(RELEASE_NOTES)"
 	rm -rf "$(RELEASE_SRC)"
-	"$(GH)" release create "$(LAST_TAG)" "$(PACKAGE_DIR)/$(RELEASE_NAME).zip" --verify-tag --title "$(LAST_TAG)" --notes-file "$(RELEASE_NOTES)"
+	"$(GH)" release create "$(LAST_TAG)" "$(PACKAGE_DIR)/$(RELEASE_NAME).zip" --verify-tag --title "$(LAST_TAG)" \
+		--generate-notes $(if $(PREVIOUS_TAG),--notes-start-tag "$(PREVIOUS_TAG)")
 
 RELEASE_BRANCH?=stable
 CHANGELOG:=$(MOD_SRC)/changelog.txt

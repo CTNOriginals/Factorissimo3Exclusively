@@ -102,6 +102,8 @@ Merge into `stable`, check it out, pull, and run one of:
 
 That heads the unreleased entry with the version and date, commits and tags it, starts the next entry, pushes `stable` with the tag and publishes the GitHub release. It needs `gh`, logged in.
 
+GitHub writes the release notes from the pull requests merged since the previous tag, so open a pull request for anything that should be listed in them.
+
 Merge `stable` back into `dev` right afterwards. A changelog line added on `dev` before that is merged into the released entry without a conflict.
 
 If only the publishing failed, run `make release`, which publishes the latest tag again.
