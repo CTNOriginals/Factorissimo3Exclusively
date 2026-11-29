@@ -7,18 +7,31 @@ local unlocks = require("runtime.inputs.unlocks")
 local M = {}
 
 ---A signal without a type is an item, like in the game
----@param signal SignalID
+---@param signal SignalFilter.struct
 ---@return string
 local function getSignalType(signal)
 	return signal.type or "item"
 end
 
 ---True if the signal is a resource that the force has unlocked
----@param signal SignalID
+---@param signal SignalFilter.struct
 ---@param force LuaForce
 ---@return boolean
 local function isAllowed(signal, force)
 	return unlocks.get(force, getSignalType(signal), signal.name) ~= nil
+end
+
+---The signal in the slot. The game may also give a signal as just its name, which is turned into a table.
+---@param section LuaLogisticSection
+---@param index integer
+---@return SignalFilter.struct?
+local function getSignal(section, index)
+	local value = section.get_slot(index).value
+	if type(value) == "string" then
+		return { name = value }
+	end
+
+	return value
 end
 
 ---@param section LuaLogisticSection
@@ -31,10 +44,12 @@ end
 ---@param entity LuaEntity?
 ---@return boolean
 M.isInput = function(entity)
-	return entity ~= nil
-		and entity.valid
-		and entity.name == const.inputEntity
-		and entity.surface.get_tile(entity.position).name == const.voidTile
+	if not entity or not entity.valid or entity.name ~= const.inputEntity then
+		return false
+	end
+
+	local position = entity.position
+	return entity.surface.get_tile(math.floor(position.x), math.floor(position.y)).name == const.voidTile
 end
 
 ---Returns the entity in front of the combinator that can take the kind of signal
@@ -62,7 +77,7 @@ M.removeInvalidSignals = function(behavior)
 	for _, section in pairs(behavior.sections) do
 		if not isGrouped(section) then
 			for index = 1, section.filters_count do
-				local signal = section.get_slot(index).value
+				local signal = getSignal(section, index)
 				if signal and signal.name and not isAllowed(signal, behavior.entity.force --[[@as LuaForce]]) then
 					section.clear_slot(index)
 				end
@@ -93,7 +108,7 @@ M.getSelectedSignal = function(behavior)
 		return nil
 	end
 
-	local signal = section.get_slot(1).value
+	local signal = getSignal(section, 1)
 	if not signal or not signal.name or not isAllowed(signal, behavior.entity.force --[[@as LuaForce]]) then
 		return nil
 	end

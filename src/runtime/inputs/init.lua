@@ -163,9 +163,12 @@ local function payCost(input)
 	return inputCost.pay(input.cost, getStorage().costPipes[input.combinator.unit_number])
 end
 
+---@type defines.transport_line[]
+local lanes = { defines.transport_line.left_line, defines.transport_line.right_line }
+
 ---@param input ActiveInput
 local function insertOnBothLanes(input)
-	for lane = 1, 2 do
+	for _, lane in ipairs(lanes) do
 		local line = input.target.get_transport_line(lane)
 		if line.can_insert_at_back() and payCost(input) then
 			line.insert_at_back({ name = input.name, count = 1 })

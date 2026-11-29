@@ -123,13 +123,27 @@ local function refresh(gui)
 	end
 end
 
+---Tells the player and logs why the input could not be set
+---@param player LuaPlayer
+---@param entity LuaEntity
+---@param reason string
+local function reportNotSet(player, entity, reason)
+	log("Input combinator " .. entity.unit_number .. " on " .. entity.surface.name .. " not set: " .. reason)
+	player.print({ "message.input-not-set" })
+end
+
 ---Puts the resource in the first slot, or clears it without a kind
+---@param player LuaPlayer
 ---@param entity LuaEntity
 ---@param kind InputKind?
 ---@param name string?
-local function setSignal(entity, kind, name)
+local function setSignal(player, entity, kind, name)
 	local behavior = getBehavior(entity)
 	local section = behavior.get_section(1) or behavior.add_section()
+	if not section then
+		reportNotSet(player, entity, "no section could be added")
+		return
+	end
 
 	if kind and name then
 		section.set_slot(1, { value = { type = kind, name = name, quality = "normal" }, min = 1 })
@@ -237,12 +251,12 @@ M.onInteraction = function(event)
 	end
 
 	if action == "select" then
-		setSignal(gui.combinator, element.tags.kind --[[@as InputKind]], element.tags.name --[[@as string]])
+		setSignal(player, gui.combinator, element.tags.kind --[[@as InputKind]], element.tags.name --[[@as string]])
 		return M.close(player)
 	end
 
 	if action == "clear" then
-		setSignal(gui.combinator, nil, nil)
+		setSignal(player, gui.combinator, nil, nil)
 		return M.close(player)
 	end
 
