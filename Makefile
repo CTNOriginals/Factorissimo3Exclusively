@@ -61,7 +61,7 @@ log: ##@run Follow the factorio log and print only the lines logged by this mod
 SCENARIO_EDIT_DIR:=$(FACTORIO_DIR)/scenarios/$(SCENARIO_NAME)
 MAP_FILES:=blueprint.zip script.dat
 
-edit: ##@map Copy the scenario to the user scenarios folder to open it in the map editor
+edit: deploy ##@map Deploy the mod and copy the scenario to the user scenarios folder to open it in the map editor
 	@echo Copying $(SCENARIO_NAME) to $(SCENARIO_EDIT_DIR)
 	rm -rf "$(SCENARIO_EDIT_DIR)"
 	mkdir -p "$(SCENARIO_EDIT_DIR)"
