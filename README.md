@@ -40,6 +40,10 @@ Mining crude oil and uranium ore is impossible in here, so the technologies that
 
 The research screen still shows the vanilla requirement, since that text can only be changed for every game.
 
+## Optional mods
+
+- [Personal Transformer2](https://mods.factorio.com/mod/PersonalTransformer2) charges armor from the power network you stand in, on the main floor and inside factories. Portable solar panels do not work in here, so this is the way to power armor. It unlocks with chemical science.
+
 ## Configuration
 
 The allowed resources, feed rates, fluid costs, research goals and spawn point are in [`shared/config.lua`](src/shared/config.lua). A game keeps the scripts it was started with, so changes only apply to new games.
@@ -71,7 +75,7 @@ Inside the editor, these commands set up the map:
 ## Known issues
 
 - The main floor imitates a factory but is not one: it follows the lights and greenhouse upgrades, but does not get the construction robots Factorissimo gives its factories.
-- Solar panels only work after the greenhouse upgrade, which only exists with Space Age, like inside Factorissimo's factories. Factories built on the floor then get a quarter of the planet's solar power instead of half.
+- Solar panels only work after the greenhouse upgrade, which only exists with Space Age, like inside Factorissimo's factories. Factories built on the floor then get a quarter of the planet's solar power instead of half. This includes portable solar panels in armor, see [Optional mods](#optional-mods).
 - Not tested with Space Age. It may work, but other planets and space platforms are untested.
 - Not tested in multiplayer.
 - Inputs always feed normal quality resources.
