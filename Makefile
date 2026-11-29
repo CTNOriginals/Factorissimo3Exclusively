@@ -1,8 +1,10 @@
 -include .env
 include ./.make/main.mk
 
+# MOD_SRC is the mod as it ships, with the scenario in its scenarios folder
+MOD_SRC:=src
 SCENARIO_NAME?=$(PROJECT_NAME)
-SCENARIO_SRC:=src
+SCENARIO_SRC:=$(MOD_SRC)/scenarios/$(SCENARIO_NAME)
 
 # Only the paths set in .env are passed to factorio, so it (or a launcher) uses its own defaults for the rest.
 # This is evaluated before the defaults below are filled in.
@@ -24,15 +26,14 @@ require-factorio-dir:
 
 run play deploy log edit pull: require-factorio-dir
 
-# Copies the mod files and the scenario from the project in $(2) into $(1), with version $(3).
+# Copies the mod of the project in $(2) into $(1), with version $(3).
 # The unreleased changelog entry has the version placeholder too, which factorio cannot parse unfilled.
 define copy-mod
 	rm -rf "$(1)"
-	mkdir -p "$(1)/scenarios/$(SCENARIO_NAME)"
-	cp -r "$(2)/mod/." "$(2)/LICENSE.md" "$(2)/README.md" "$(1)"
-	cp -r "$(2)/$(SCENARIO_SRC)/." "$(1)/scenarios/$(SCENARIO_NAME)"
+	mkdir -p "$(1)"
+	cp -r "$(2)/$(MOD_SRC)/." "$(2)/LICENSE.md" "$(2)/README.md" "$(1)"
 	sed -i 's/\$$(VERSION)/$(3)/' "$(1)/info.json"
-	awk -v entry="Version: $(3)" '$$0 == "Version: $$(VERSION)" { $$0 = entry } { print }' "$(2)/mod/changelog.txt" > "$(1)/changelog.txt"
+	awk -v entry="Version: $(3)" '$$0 == "Version: $$(VERSION)" { $$0 = entry } { print }' "$(2)/$(MOD_SRC)/changelog.txt" > "$(1)/changelog.txt"
 endef
 
 # Runs factorio with the arguments in $(1), followed by FACTORIO_RUN_ARGS for anything extra,
@@ -107,6 +108,6 @@ release: ##@release Publish the latest tag as a GitHub release, packaged from th
 	git archive "$(LAST_TAG)" | tar -x -C "$(RELEASE_SRC)"
 	$(call copy-mod,$(PACKAGE_DIR)/$(RELEASE_NAME),$(RELEASE_SRC),$(LAST_VERSION))
 	$(call zip-package,$(RELEASE_NAME))
-	awk -v version="$(LAST_VERSION)" -f scripts/changelog-notes.awk "$(RELEASE_SRC)/mod/changelog.txt" > "$(RELEASE_NOTES)"
+	awk -v version="$(LAST_VERSION)" -f scripts/changelog-notes.awk "$(RELEASE_SRC)/$(MOD_SRC)/changelog.txt" > "$(RELEASE_NOTES)"
 	rm -rf "$(RELEASE_SRC)"
 	gh release create "$(LAST_TAG)" "$(PACKAGE_DIR)/$(RELEASE_NAME).zip" --verify-tag --title "$(LAST_TAG)" --notes-file "$(RELEASE_NOTES)"
