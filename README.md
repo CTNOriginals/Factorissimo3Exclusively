@@ -6,7 +6,7 @@ Inspired by [this video](https://www.youtube.com/watch?v=maxsZF-rsb4).
 
 Screenshots of the scenario, at the start and early in the game (click for full size):
 
-[![The empty factory floor at the start](https://raw.githubusercontent.com/CTNOriginals/Factorissimo3Exclusively/main/screenshots/preview/factory-floor.jpg)](https://raw.githubusercontent.com/CTNOriginals/Factorissimo3Exclusively/main/screenshots/factory-floor.png) [![The factory floor early in the game](https://raw.githubusercontent.com/CTNOriginals/Factorissimo3Exclusively/main/screenshots/preview/early-game.jpg)](https://raw.githubusercontent.com/CTNOriginals/Factorissimo3Exclusively/main/screenshots/early-game.png)
+[![The empty factory floor at the start](https://raw.githubusercontent.com/CTNOriginals/Factorissimo3Exclusively/stable/screenshots/preview/factory-floor.jpg)](https://raw.githubusercontent.com/CTNOriginals/Factorissimo3Exclusively/stable/screenshots/factory-floor.png) [![The factory floor early in the game](https://raw.githubusercontent.com/CTNOriginals/Factorissimo3Exclusively/stable/screenshots/preview/early-game.jpg)](https://raw.githubusercontent.com/CTNOriginals/Factorissimo3Exclusively/stable/screenshots/early-game.png)
 
 ## Features
 
@@ -14,10 +14,10 @@ Screenshots of the scenario, at the start and early in the game (click for full 
 - Factories built on that floor need no recursion research, since it is not a real factory. Deeper nesting follows Factorissimo's rules
 - Resources come in through the gaps in the walls, chosen with the combinator just outside each gap
 - Items are fed onto belts, fluids into pipes
-- A picker that only offers the basic resources, anything else is cleared from the combinators
+- A picker that only offers what the world gives and no recipe makes, anything else is cleared from the combinators
+- Resources unlock with the building that would harvest them
 - Uranium ore needs sulfuric acid, like mining it does: picking it builds pipes around the combinator to deliver it to
-- Oil processing and uranium processing, which normally need the resource mined, are researched by storing it instead
-- Crude oil and uranium ore become available once those technologies can be researched
+- Oil processing and uranium processing, which normally need the resource mined, are researched as soon as it unlocks
 
 ## Usage
 
@@ -29,16 +29,18 @@ Switch the combinator off or clear it to stop the input.
 
 For uranium ore, also deliver sulfuric acid: pipes are built around the combinator, with a pipe to ground on each side facing the factory. Connect to either one with a pipe to ground inside the wall. Every ore that comes in uses 1 acid.
 
-### Research
+### Unlocking resources
 
-Mining crude oil and uranium ore is impossible in here, so the technologies that need it ask for the resource to be stored instead. The goal and its progress are shown in the top left while the technology is available:
+The list is worked out from the game's prototypes, so resources added by other mods follow the same rules:
 
-| Technology         | Goal                                    |
-| ------------------ | --------------------------------------- |
-| Oil processing     | Store 50,000 crude oil in storage tanks |
-| Uranium processing | Store 500 uranium ore in chests         |
+| Resource                                       | Unlocks with                                                         |
+| ---------------------------------------------- | -------------------------------------------------------------------- |
+| Iron ore, copper ore, coal, stone, wood, fish  | Available from the start, since they can be gathered by hand         |
+| Water                                          | The offshore pump (steam power)                                      |
+| Crude oil                                      | The pumpjack (oil gathering)                                         |
+| Uranium ore                                    | The electric mining drill together with uranium mining               |
 
-The research screen still shows the vanilla requirement, since that text can only be changed for every game.
+Mining is impossible in here, so a technology that asks for a resource to be mined is researched as soon as the resource unlocks and its prerequisites are done: oil processing and uranium processing.
 
 ## Optional mods
 
@@ -46,7 +48,7 @@ The research screen still shows the vanilla requirement, since that text can onl
 
 ## Configuration
 
-The allowed resources, feed rates, fluid costs, research goals and spawn point are in [`shared/config.lua`](https://github.com/CTNOriginals/Factorissimo3Exclusively/blob/main/src/shared/config.lua). A game keeps the scripts it was started with, so changes only apply to new games.
+The feed rates and spawn point are in [`shared/config.lua`](https://github.com/CTNOriginals/Factorissimo3Exclusively/blob/stable/src/shared/config.lua). A game keeps the scripts it was started with, so changes only apply to new games.
 
 ## Development
 
@@ -58,6 +60,10 @@ git clone --recursive https://github.com/CTNOriginals/Factorissimo3Exclusively.g
 - Run `make help` to see the available commands
 
 Requires `make`, `git` and `awk`. `make package` uses `zip`, or the `tar.exe` that comes with Windows when `zip` is missing.
+
+### Changelog
+
+Changes go into the entry at the top of `mod/changelog.txt`, which has `Version: $(VERSION)` until it is released. Builds fill in the current version. When releasing, replace it with the version being tagged and add the `Date:` line, before tagging. `make release` fails when that was forgotten.
 
 ### Editing the map
 
@@ -79,6 +85,8 @@ Inside the editor, these commands set up the map:
 - Not tested with Space Age. It may work, but other planets and space platforms are untested.
 - Not tested in multiplayer.
 - Inputs always feed normal quality resources.
+- Fluid resources that take a fluid to mine are fed for free. The base game has none.
+- The unlocked resources are updated when research changes, so a recipe that another script enables on its own is only picked up with the next research.
 - Splitters on a wall gap are not fed, use a belt, underground belt or loader instead.
 - Two uranium inputs only a few tiles apart can end up sharing their sulfuric acid, since the pipes behind them connect.
 - A combinator without a resource is only picked up again when its window is closed, so a resource set on it some other way (by a script or a logistic group edit) is not fed until then.
@@ -91,4 +99,4 @@ The AI also did not work from scratch. The project structure, the make tooling (
 
 ## License
 
-BSD 3-Clause, see [LICENSE.md](https://github.com/CTNOriginals/Factorissimo3Exclusively/blob/main/LICENSE.md)
+BSD 3-Clause, see [LICENSE.md](https://github.com/CTNOriginals/Factorissimo3Exclusively/blob/stable/LICENSE.md)

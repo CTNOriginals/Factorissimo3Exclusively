@@ -1,4 +1,15 @@
 ---------------------------------------------------------------------------------------------------
+Version: $(VERSION)
+  Major Features:
+    - The input picker is worked out from the game: it offers what only the world gives, which adds wood and raw fish.
+    - Inputs unlock with the building that harvests them: water with the offshore pump, crude oil with the pumpjack, uranium ore with the electric mining drill and uranium mining.
+  Changes:
+    - Water is no longer available from the start.
+    - Oil processing and uranium processing are researched as soon as their resource unlocks, instead of by storing it.
+    - An input uses the first unlocked resource in its combinator's first section, not only the one in the first slot.
+  Bugfixes:
+    - Fixed picking a resource doing nothing when it was already in another slot of the combinator.
+---------------------------------------------------------------------------------------------------
 Version: 0.4.9
 Date: 2026-11-29
   Optimizations:

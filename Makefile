@@ -24,13 +24,15 @@ require-factorio-dir:
 
 run play deploy log edit pull: require-factorio-dir
 
-# Copies the mod files and the scenario from the project in $(2) into $(1), with version $(3)
+# Copies the mod files and the scenario from the project in $(2) into $(1), with version $(3).
+# The unreleased changelog entry has the version placeholder too, which factorio cannot parse unfilled.
 define copy-mod
 	rm -rf "$(1)"
 	mkdir -p "$(1)/scenarios/$(SCENARIO_NAME)"
 	cp -r "$(2)/mod/." "$(2)/LICENSE.md" "$(2)/README.md" "$(1)"
 	cp -r "$(2)/$(SCENARIO_SRC)/." "$(1)/scenarios/$(SCENARIO_NAME)"
 	sed -i 's/\$$(VERSION)/$(3)/' "$(1)/info.json"
+	awk -v entry="Version: $(3)" '$$0 == "Version: $$(VERSION)" { $$0 = entry } { print }' "$(2)/mod/changelog.txt" > "$(1)/changelog.txt"
 endef
 
 # Runs factorio with the arguments in $(1), followed by FACTORIO_RUN_ARGS for anything extra,

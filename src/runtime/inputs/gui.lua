@@ -1,10 +1,9 @@
 -- The gui of an input combinator, which replaces the vanilla one.
--- It only offers the allowed resources, so no other signal can be picked.
+-- It only offers the unlocked resources, so no other signal can be picked.
 
 local const = require("shared.constants")
-local config = require("shared.config")
 local combinator = require("runtime.inputs.combinator")
-local research = require("runtime.research")
+local unlocks = require("runtime.inputs.unlocks")
 
 local M = {}
 
@@ -74,22 +73,15 @@ local function buildTitlebar(frame)
 	})
 end
 
----Adds a button for the resource, if it exists and the force has unlocked it
 ---@param parent LuaGuiElement
----@param force LuaForce
 ---@param kind InputKind
 ---@param name string
-local function addChoice(parent, force, kind, name)
-	local prototype = prototypes[kind][name]
-	if not prototype or not research.isUnlocked(force, kind, name) then
-		return
-	end
-
+local function addChoice(parent, kind, name)
 	parent.add({
 		type = "sprite-button",
 		style = "slot_button",
 		sprite = kind .. "/" .. name,
-		tooltip = prototype.localised_name,
+		tooltip = prototypes[kind][name].localised_name,
 		tags = actionTags("select", { kind = kind, name = name }),
 	})
 end
@@ -100,11 +92,8 @@ end
 local function buildChoices(parent, force)
 	local choices = parent.add({ type = "table", style = "filter_slot_table", column_count = 8 })
 
-	for _, name in ipairs(config.allowedItems) do
-		addChoice(choices, force, "item", name)
-	end
-	for _, name in ipairs(config.allowedFluids) do
-		addChoice(choices, force, "fluid", name)
+	for _, source in ipairs(unlocks.list(force)) do
+		addChoice(choices, source.kind, source.name)
 	end
 
 	choices.add({
@@ -134,20 +123,47 @@ local function refresh(gui)
 	end
 end
 
----Puts the resource in the first slot, or clears it without a kind
+---Tells the player and logs why the input could not be set
+---@param player LuaPlayer
+---@param entity LuaEntity
+---@param reason string
+local function reportNotSet(player, entity, reason)
+	log("Input combinator " .. entity.unit_number .. " on " .. entity.surface.name .. " not set: " .. reason)
+	player.print({ "message.input-not-set" })
+end
+
+---Puts the resource in the first slot, or clears the resources without a kind
+---@param player LuaPlayer
 ---@param entity LuaEntity
 ---@param kind InputKind?
 ---@param name string?
-local function setSignal(entity, kind, name)
+local function setSignal(player, entity, kind, name)
 	local behavior = getBehavior(entity)
 	local section = behavior.get_section(1) or behavior.add_section()
-
-	if kind and name then
-		section.set_slot(1, { value = { type = kind, name = name, quality = "normal" }, min = 1 })
-		section.active = true
-	else
-		section.clear_slot(1)
+	if not section then
+		reportNotSet(player, entity, "no section could be added")
+		return
 	end
+
+	if not kind or not name then
+		combinator.clearAllowedSignals(section, entity.force --[[@as LuaForce]])
+		return
+	end
+
+	local filter = { value = { type = kind, name = name, quality = "normal" }, min = 1 }
+	-- A section holds a signal only once. Setting it again does nothing and returns the slot that has it.
+	local other = section.set_slot(1, filter)
+	if other then
+		section.clear_slot(other)
+		other = section.set_slot(1, filter)
+	end
+
+	if other then
+		reportNotSet(player, entity, name .. " is still in slot " .. other)
+		return
+	end
+
+	section.active = true
 end
 
 -- Opening and closing
@@ -248,12 +264,12 @@ M.onInteraction = function(event)
 	end
 
 	if action == "select" then
-		setSignal(gui.combinator, element.tags.kind --[[@as InputKind]], element.tags.name --[[@as string]])
+		setSignal(player, gui.combinator, element.tags.kind --[[@as InputKind]], element.tags.name --[[@as string]])
 		return M.close(player)
 	end
 
 	if action == "clear" then
-		setSignal(gui.combinator, nil, nil)
+		setSignal(player, gui.combinator, nil, nil)
 		return M.close(player)
 	end
 

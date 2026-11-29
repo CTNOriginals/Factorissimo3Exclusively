@@ -7,8 +7,9 @@ handler.add_lib(require("runtime.freeplay"))
 handler.add_lib(require("runtime.floor"))
 handler.add_lib(require("runtime.spawn"))
 handler.add_lib(require("runtime.surfaces"))
+-- Before the inputs, which need the unlocked resources
+handler.add_lib(require("runtime.inputs.unlocks"))
 handler.add_lib(require("runtime.inputs.init"))
-handler.add_lib(require("runtime.research"))
 
 -- Commands for building the scenario map
 require("runtime.editor")

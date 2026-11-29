@@ -59,7 +59,7 @@ end
 ---@param force LuaForce
 ---@return integer? placed Input combinators placed, nil if Factorissimo has no such layout
 M.build = function(surface, force)
-	local layout = remote.call("factorissimo", "create_layout", config.floor.layout, prototypes.quality.normal)
+	local layout = remote.call("factorissimo", "create_layout", config.floor.layout, prototypes.quality["normal"])
 	if not layout then
 		return nil
 	end
