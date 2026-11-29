@@ -6,7 +6,7 @@ Inspired by [this video](https://www.youtube.com/watch?v=maxsZF-rsb4).
 
 Screenshots of the scenario, at the start and early in the game (click for full size):
 
-[![The empty factory floor at the start](https://raw.githubusercontent.com/CTNOriginals/Factorissimo3Exclusively/main/screenshots/preview/factory-floor.jpg)](https://raw.githubusercontent.com/CTNOriginals/Factorissimo3Exclusively/main/screenshots/factory-floor.png) [![The factory floor early in the game](https://raw.githubusercontent.com/CTNOriginals/Factorissimo3Exclusively/main/screenshots/preview/early-game.jpg)](https://raw.githubusercontent.com/CTNOriginals/Factorissimo3Exclusively/main/screenshots/early-game.png)
+[![The empty factory floor at the start](https://raw.githubusercontent.com/CTNOriginals/Factorissimo3Exclusively/stable/screenshots/preview/factory-floor.jpg)](https://raw.githubusercontent.com/CTNOriginals/Factorissimo3Exclusively/stable/screenshots/factory-floor.png) [![The factory floor early in the game](https://raw.githubusercontent.com/CTNOriginals/Factorissimo3Exclusively/stable/screenshots/preview/early-game.jpg)](https://raw.githubusercontent.com/CTNOriginals/Factorissimo3Exclusively/stable/screenshots/early-game.png)
 
 ## Features
 
@@ -46,7 +46,7 @@ The research screen still shows the vanilla requirement, since that text can onl
 
 ## Configuration
 
-The allowed resources, feed rates, fluid costs, research goals and spawn point are in [`shared/config.lua`](https://github.com/CTNOriginals/Factorissimo3Exclusively/blob/main/src/shared/config.lua). A game keeps the scripts it was started with, so changes only apply to new games.
+The allowed resources, feed rates, fluid costs, research goals and spawn point are in [`shared/config.lua`](https://github.com/CTNOriginals/Factorissimo3Exclusively/blob/stable/src/shared/config.lua). A game keeps the scripts it was started with, so changes only apply to new games.
 
 ## Development
 
@@ -91,4 +91,4 @@ The AI also did not work from scratch. The project structure, the make tooling (
 
 ## License
 
-BSD 3-Clause, see [LICENSE.md](https://github.com/CTNOriginals/Factorissimo3Exclusively/blob/main/LICENSE.md)
+BSD 3-Clause, see [LICENSE.md](https://github.com/CTNOriginals/Factorissimo3Exclusively/blob/stable/LICENSE.md)
