@@ -54,7 +54,7 @@ Games started on version 0.4.9 or earlier keep working, but a save keeps its own
 
 ## Configuration
 
-The feed rates and spawn point are in [`shared/config.lua`](https://github.com/CTNOriginals/Factorissimo3Exclusively/blob/stable/mod/shared/config.lua). It is read every time a game is loaded, and an update of the mod replaces your changes.
+The feed rates and spawn point are in [`shared/config.lua`](https://github.com/CTNOriginals/Factorissimo3Exclusively/blob/stable/src/shared/config.lua). It is read every time a game is loaded, and an update of the mod replaces your changes.
 
 ## Development
 
@@ -69,23 +69,34 @@ Requires `make`, `git` and `awk`. `make package` uses `zip`, or the `tar.exe` th
 
 ### Layout
 
-A save keeps a copy of the scenario's scripts, which updating the mod leaves as they were. So the scenario's `src/control.lua` only runs `mod/scenario.lua`, and all code and strings live in `mod`. Keep it that way, anything else in `src` is stuck in the games already started.
+`src` is the mod as it ships: a build copies it, adds the license and this readme, and fills in the version.
 
-The mod's code must only run in games started from the scenario, so keep it without a `control.lua` or `migrations` folder. Its prototypes and locale are loaded in every game though, so give new names there a prefix, like the `f3e-` locale sections.
+| Path                                         | Holds                                                                  |
+| -------------------------------------------- | ---------------------------------------------------------------------- |
+| `src/scenario.lua`, `src/runtime`, `src/shared` | All the code                                                        |
+| `src/locale`                                 | The strings of the mod                                                 |
+| `src/data.lua`                               | The prototypes                                                         |
+| `src/scenarios/factorissimo3-exclusively`    | The scenario: a loader, the map, the preview image and its own strings |
 
-A change that needs a running game to be adjusted gets a step at the end of the list in `mod/runtime/migrations/init.lua`. A step has to be safe to run twice. Steps run when the mod version changed, which also goes for the scenario map: it carries the storage it was saved with.
+A save keeps a copy of the scenario's scripts and locale, which updating the mod leaves as they were. So the scenario's `control.lua` only runs `src/scenario.lua`, and all code lives outside of the scenario folder. Keep it that way, anything else in there is stuck in the games already started. Saved games require `scenario.lua` by its path, so it does not move or get renamed.
+
+The scenario's `locale` folder only holds what is read from there: its name and description in the menu, and the messages of the freeplay script. Every other string goes in `src/locale`.
+
+The mod's code must only run in games started from the scenario, so keep `src` itself without a `control.lua` or `migrations` folder. Its prototypes and locale are loaded in every game though, so give new names there a prefix, like the `f3e-` locale sections.
+
+A change that needs a running game to be adjusted gets a step at the end of the list in `src/runtime/migrations/init.lua`. A step has to be safe to run twice. Steps run when the mod version changed, which also goes for the scenario map: it carries the storage it was saved with.
 
 ### Changelog
 
-Changes go into the entry at the top of `mod/changelog.txt`, which has `Version: $(VERSION)` until it is released. Builds fill in the current version. When releasing, replace it with the version being tagged and add the `Date:` line, before tagging. `make release` fails when that was forgotten.
+Changes go into the entry at the top of `src/changelog.txt`, which has `Version: $(VERSION)` until it is released. Builds fill in the current version. When releasing, replace it with the version being tagged and add the `Date:` line, before tagging. `make release` fails when that was forgotten.
 
 ### Editing the map
 
-The map editor only opens scenarios from the user scenarios folder, and saving writes its loaded copy of the scripts back there. So the map is edited in a copy, and only the map files are brought back into `src`:
+The map editor only opens scenarios from the user scenarios folder, and saving writes its loaded copy of the scripts back there. So the map is edited in a copy, and only the map files are brought back into the scenario folder in `src`:
 
 1. `make edit` deploys the mod and copies the scenario to the user scenarios folder
 2. Open and save it in the map editor
-3. `make pull` copies the saved map back into `src`
+3. `make pull` copies the saved map back into the scenario folder
 
 Inside the editor, these commands set up the map:
 
