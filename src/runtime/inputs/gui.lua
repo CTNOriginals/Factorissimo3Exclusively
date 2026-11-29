@@ -132,7 +132,7 @@ local function reportNotSet(player, entity, reason)
 	player.print({ "message.input-not-set" })
 end
 
----Puts the resource in the first slot, or clears it without a kind
+---Puts the resource in the first slot, or clears the resources without a kind
 ---@param player LuaPlayer
 ---@param entity LuaEntity
 ---@param kind InputKind?
@@ -145,12 +145,25 @@ local function setSignal(player, entity, kind, name)
 		return
 	end
 
-	if kind and name then
-		section.set_slot(1, { value = { type = kind, name = name, quality = "normal" }, min = 1 })
-		section.active = true
-	else
-		section.clear_slot(1)
+	if not kind or not name then
+		combinator.clearAllowedSignals(section, entity.force --[[@as LuaForce]])
+		return
 	end
+
+	local filter = { value = { type = kind, name = name, quality = "normal" }, min = 1 }
+	-- A section holds a signal only once. Setting it again does nothing and returns the slot that has it.
+	local other = section.set_slot(1, filter)
+	if other then
+		section.clear_slot(other)
+		other = section.set_slot(1, filter)
+	end
+
+	if other then
+		reportNotSet(player, entity, name .. " is still in slot " .. other)
+		return
+	end
+
+	section.active = true
 end
 
 -- Opening and closing

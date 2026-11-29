@@ -99,7 +99,7 @@ M.isEnabled = function(entity, behavior)
 	return section ~= nil and section.active
 end
 
----Returns the kind and name of the allowed signal in the first slot of the first section
+---Returns the kind and name of the first allowed signal in the first section
 ---@param behavior LuaConstantCombinatorControlBehavior
 ---@return InputKind?, string?
 M.getSelectedSignal = function(behavior)
@@ -108,12 +108,27 @@ M.getSelectedSignal = function(behavior)
 		return nil
 	end
 
-	local signal = getSignal(section, 1)
-	if not signal or not signal.name or not isAllowed(signal, behavior.entity.force --[[@as LuaForce]]) then
-		return nil
+	local force = behavior.entity.force --[[@as LuaForce]]
+	for index = 1, section.filters_count do
+		local signal = getSignal(section, index)
+		if signal and signal.name and isAllowed(signal, force) then
+			return getSignalType(signal) --[[@as InputKind]], signal.name
+		end
 	end
 
-	return getSignalType(signal) --[[@as InputKind]], signal.name
+	return nil
+end
+
+---Clears every allowed signal of the section, so none is left to take over as the resource
+---@param section LuaLogisticSection
+---@param force LuaForce
+M.clearAllowedSignals = function(section, force)
+	for index = 1, section.filters_count do
+		local signal = getSignal(section, index)
+		if signal and signal.name and isAllowed(signal, force) then
+			section.clear_slot(index)
+		end
+	end
 end
 
 return M

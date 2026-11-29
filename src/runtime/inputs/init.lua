@@ -1,6 +1,6 @@
 -- Input combinators: constant combinators in the void that feed resources into the factory.
 --
--- The unlocked signal in the first slot is fed into the entity the combinator faces:
+-- The first unlocked signal in the first section is fed into the entity the combinator faces:
 -- items onto a belt, fluids into a pipe. Some resources also cost a fluid to bring in (see cost.lua).
 -- Opening an input combinator shows a custom gui with only the unlocked resources (see gui.lua).
 -- Which resources those are depends on the research of the force (see sources.lua and unlocks.lua).
