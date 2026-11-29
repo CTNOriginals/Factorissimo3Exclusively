@@ -263,10 +263,10 @@ local function onSetupInputsCommand(command)
 	local placed = setup.placeCombinators(player.surface, player.force --[[@as LuaForce]], player.position)
 	scanAll()
 
-	player.print({ "message.setup-inputs-placed", placed, player.surface.name })
+	player.print({ "f3e-message.setup-inputs-placed", placed, player.surface.name })
 end
 
-commands.add_command(const.commands.setupInputs, { "command-help.setup-inputs" }, onSetupInputsCommand)
+commands.add_command(const.commands.setupInputs, { "f3e-command-help.setup-inputs" }, onSetupInputsCommand)
 
 -- Events
 

@@ -16,17 +16,17 @@ local function onSetupFloorCommand(command)
 
 	local surface = game.get_surface(config.floor.surface)
 	if not surface then
-		player.print({ "message.floor-surface-missing", config.floor.surface })
+		player.print({ "f3e-message.floor-surface-missing", config.floor.surface })
 		return
 	end
 
 	local placed = floor.build(surface, player.force --[[@as LuaForce]])
 	if not placed then
-		player.print({ "message.floor-layout-missing", config.floor.layout })
+		player.print({ "f3e-message.floor-layout-missing", config.floor.layout })
 		return
 	end
 
-	player.print({ "message.floor-built", surface.name, placed })
+	player.print({ "f3e-message.floor-built", surface.name, placed })
 end
 
-commands.add_command(const.commands.setupFloor, { "command-help.setup-floor" }, onSetupFloorCommand)
+commands.add_command(const.commands.setupFloor, { "f3e-command-help.setup-floor" }, onSetupFloorCommand)

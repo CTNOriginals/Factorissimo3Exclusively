@@ -14,6 +14,7 @@ local const = require("shared.constants")
 ---@type fun()[]
 local steps = {
 	require("runtime.migrations.dynamicInputs"),
+	require("runtime.migrations.prefixedStrings"),
 }
 
 ---Runs every step after the first `from` ones
@@ -35,20 +36,20 @@ end
 local function onResyncCommand(command)
 	local player = command.player_index and game.get_player(command.player_index) or nil
 	if player and not player.admin then
-		player.print({ "message.command-admin-only", command.name })
+		player.print({ "f3e-message.command-admin-only", command.name })
 		return
 	end
 
 	migrate(0)
 
 	if player then
-		player.print({ "message.resynced" })
+		player.print({ "f3e-message.resynced" })
 	else
-		rcon.print({ "message.resynced" })
+		rcon.print({ "f3e-message.resynced" })
 	end
 end
 
-commands.add_command(const.commands.resync, { "command-help.f3e-resync" }, onResyncCommand)
+commands.add_command(const.commands.resync, { "f3e-command-help.f3e-resync" }, onResyncCommand)
 
 return {
 	on_init = migrateMissing,
