@@ -24,16 +24,13 @@ require-factorio-dir:
 
 run play deploy log edit pull: require-factorio-dir
 
-MOD_FILES:=mod/** LICENSE.md README.md
-
-# Copies the mod files and the scenario into $(1) and fills in the version
+# Copies the mod files and the scenario from the project in $(2) into $(1), with version $(3)
 define copy-mod
 	rm -rf "$(1)"
-	mkdir -p "$(1)"
-	cp -r $(MOD_FILES) "$(1)"
 	mkdir -p "$(1)/scenarios/$(SCENARIO_NAME)"
-	cp -r $(SCENARIO_SRC)/. "$(1)/scenarios/$(SCENARIO_NAME)"
-	sed -i 's/\$$(VERSION)/$(VERSION)/' "$(1)/info.json"
+	cp -r "$(2)/mod/." "$(2)/LICENSE.md" "$(2)/README.md" "$(1)"
+	cp -r "$(2)/$(SCENARIO_SRC)/." "$(1)/scenarios/$(SCENARIO_NAME)"
+	sed -i 's/\$$(VERSION)/$(3)/' "$(1)/info.json"
 endef
 
 # Runs factorio with the arguments in $(1), followed by FACTORIO_RUN_ARGS for anything extra,
@@ -50,7 +47,7 @@ play: deploy ##@run Deploy the mod and start a new game from its scenario
 
 deploy: ##@run Deploy the mod to the factorio mods folder
 	@echo Deploying $(PROJECT_NAME) \($(VERSION)\) to $(PROJECT_DEST)
-	$(call copy-mod,$(PROJECT_DEST))
+	$(call copy-mod,$(PROJECT_DEST),.,$(VERSION))
 
 log: ##@run Follow the factorio log and print only the lines logged by this mod
 	@tail -n +1 -F "$(FACTORIO_LOG)" 2>/dev/null | \
@@ -79,13 +76,35 @@ PACKAGE_NAME:=$(PROJECT_NAME)_$(VERSION)
 # It writes a zip from the .zip extension, with the forward slashes in paths that factorio needs.
 WINDOWS_TAR?=/c/Windows/System32/tar.exe
 
+# Zips the directory $(1) in PACKAGE_DIR into $(1).zip and removes the directory
+define zip-package
+	rm -f "$(PACKAGE_DIR)/$(1).zip"
+	cd "$(PACKAGE_DIR)" && if command -v zip >/dev/null; then \
+		zip -qr "$(1).zip" "$(1)"; \
+	else \
+		"$(WINDOWS_TAR)" -a -cf "$(1).zip" "$(1)"; \
+	fi
+	rm -rf "$(PACKAGE_DIR)/$(1)"
+endef
+
 package: ##@release Build the mod zip for the mod portal into build/
 	@echo Packaging $(PACKAGE_NAME)
-	$(call copy-mod,$(PACKAGE_DIR)/$(PACKAGE_NAME))
-	rm -f "$(PACKAGE_DIR)/$(PACKAGE_NAME).zip"
-	cd "$(PACKAGE_DIR)" && if command -v zip >/dev/null; then \
-		zip -qr "$(PACKAGE_NAME).zip" "$(PACKAGE_NAME)"; \
-	else \
-		"$(WINDOWS_TAR)" -a -cf "$(PACKAGE_NAME).zip" "$(PACKAGE_NAME)"; \
-	fi
-	rm -rf "$(PACKAGE_DIR)/$(PACKAGE_NAME)"
+	$(call copy-mod,$(PACKAGE_DIR)/$(PACKAGE_NAME),.,$(VERSION))
+	$(call zip-package,$(PACKAGE_NAME))
+
+# The release is always the latest tag, packaged from the files of that tag,
+# so commits made after it are left out and it can be run from any commit.
+RELEASE_NAME:=$(PROJECT_NAME)_$(LAST_VERSION)
+RELEASE_SRC:=$(PACKAGE_DIR)/release-src
+RELEASE_NOTES:=$(PACKAGE_DIR)/release-notes.md
+
+release: ##@release Publish the latest tag as a GitHub release, packaged from that tag (requires gh)
+	@echo Releasing $(LAST_TAG)
+	rm -rf "$(RELEASE_SRC)"
+	mkdir -p "$(RELEASE_SRC)"
+	git archive "$(LAST_TAG)" | tar -x -C "$(RELEASE_SRC)"
+	$(call copy-mod,$(PACKAGE_DIR)/$(RELEASE_NAME),$(RELEASE_SRC),$(LAST_VERSION))
+	$(call zip-package,$(RELEASE_NAME))
+	awk -v version="$(LAST_VERSION)" -f scripts/changelog-notes.awk "$(RELEASE_SRC)/mod/changelog.txt" > "$(RELEASE_NOTES)"
+	rm -rf "$(RELEASE_SRC)"
+	gh release create "$(LAST_TAG)" "$(PACKAGE_DIR)/$(RELEASE_NAME).zip" --verify-tag --title "$(LAST_TAG)" --notes-file "$(RELEASE_NOTES)"
