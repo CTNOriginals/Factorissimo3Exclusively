@@ -1,33 +1,37 @@
 -- Reads and cleans up a single input combinator.
 
 local const = require("shared.constants")
-local config = require("shared.config")
 local utils = require("shared.utils")
-local research = require("runtime.research")
+local unlocks = require("runtime.inputs.unlocks")
 
 local M = {}
 
----@type {[InputKind]: {[string]: true}}
-local allowedSignals = {
-	item = utils.ToSet(config.allowedItems),
-	fluid = utils.ToSet(config.allowedFluids),
-}
-
 ---A signal without a type is an item, like in the game
----@param signal SignalID
+---@param signal SignalFilter.struct
 ---@return string
 local function getSignalType(signal)
 	return signal.type or "item"
 end
 
----True if the signal is an allowed resource that the force has unlocked
----@param signal SignalID
+---True if the signal is a resource that the force has unlocked
+---@param signal SignalFilter.struct
 ---@param force LuaForce
 ---@return boolean
 local function isAllowed(signal, force)
-	local kind = getSignalType(signal)
-	local names = allowedSignals[kind]
-	return names ~= nil and names[signal.name] == true and research.isUnlocked(force, kind, signal.name)
+	return unlocks.get(force, getSignalType(signal), signal.name) ~= nil
+end
+
+---The signal in the slot. The game may also give a signal as just its name, which is turned into a table.
+---@param section LuaLogisticSection
+---@param index integer
+---@return SignalFilter.struct?
+local function getSignal(section, index)
+	local value = section.get_slot(index).value
+	if type(value) == "string" then
+		return { name = value }
+	end
+
+	return value
 end
 
 ---@param section LuaLogisticSection
@@ -40,10 +44,12 @@ end
 ---@param entity LuaEntity?
 ---@return boolean
 M.isInput = function(entity)
-	return entity ~= nil
-		and entity.valid
-		and entity.name == const.inputEntity
-		and entity.surface.get_tile(entity.position).name == const.voidTile
+	if not entity or not entity.valid or entity.name ~= const.inputEntity then
+		return false
+	end
+
+	local position = entity.position
+	return entity.surface.get_tile(math.floor(position.x), math.floor(position.y)).name == const.voidTile
 end
 
 ---Returns the entity in front of the combinator that can take the kind of signal
@@ -71,7 +77,7 @@ M.removeInvalidSignals = function(behavior)
 	for _, section in pairs(behavior.sections) do
 		if not isGrouped(section) then
 			for index = 1, section.filters_count do
-				local signal = section.get_slot(index).value
+				local signal = getSignal(section, index)
 				if signal and signal.name and not isAllowed(signal, behavior.entity.force --[[@as LuaForce]]) then
 					section.clear_slot(index)
 				end
@@ -93,7 +99,7 @@ M.isEnabled = function(entity, behavior)
 	return section ~= nil and section.active
 end
 
----Returns the kind and name of the allowed signal in the first slot of the first section
+---Returns the kind and name of the first allowed signal in the first section
 ---@param behavior LuaConstantCombinatorControlBehavior
 ---@return InputKind?, string?
 M.getSelectedSignal = function(behavior)
@@ -102,12 +108,27 @@ M.getSelectedSignal = function(behavior)
 		return nil
 	end
 
-	local signal = section.get_slot(1).value
-	if not signal or not signal.name or not isAllowed(signal, behavior.entity.force --[[@as LuaForce]]) then
-		return nil
+	local force = behavior.entity.force --[[@as LuaForce]]
+	for index = 1, section.filters_count do
+		local signal = getSignal(section, index)
+		if signal and signal.name and isAllowed(signal, force) then
+			return getSignalType(signal) --[[@as InputKind]], signal.name
+		end
 	end
 
-	return getSignalType(signal) --[[@as InputKind]], signal.name
+	return nil
+end
+
+---Clears every allowed signal of the section, so none is left to take over as the resource
+---@param section LuaLogisticSection
+---@param force LuaForce
+M.clearAllowedSignals = function(section, force)
+	for index = 1, section.filters_count do
+		local signal = getSignal(section, index)
+		if signal and signal.name and isAllowed(signal, force) then
+			section.clear_slot(index)
+		end
+	end
 end
 
 return M

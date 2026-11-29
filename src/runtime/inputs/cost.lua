@@ -1,4 +1,5 @@
 -- Some resources cost a fluid to bring in, like uranium ore needs sulfuric acid to be mined in vanilla.
+-- Which ones and how much comes from the resource prototypes (see sources.lua).
 --
 -- Picking such a resource builds pipes around the combinator in the void, with a pipe to ground on each side
 -- that faces the factory. The player connects to either one with a pipe to ground of their own inside the wall,
@@ -10,7 +11,6 @@
 --     = = =
 
 local const = require("shared.constants")
-local config = require("shared.config")
 local utils = require("shared.utils")
 
 ---@class (exact) InputCost
@@ -58,18 +58,6 @@ local function drawConnection(combinator, pipe)
 		surface = pipe.surface,
 		render_layer = "higher-object-under",
 	})
-end
-
----Returns the fluid cost of the resource, if it has one
----@param kind InputKind
----@param name string
----@return InputCost?
-M.get = function(kind, name)
-	if kind ~= "item" then
-		return nil
-	end
-
-	return config.inputCosts[name]
 end
 
 ---Builds the pipe for the fluid cost of the combinator

@@ -1,8 +1,9 @@
 -- Input combinators: constant combinators in the void that feed resources into the factory.
 --
--- The allowed signal in the first slot is fed into the entity the combinator faces:
+-- The first unlocked signal in the first section is fed into the entity the combinator faces:
 -- items onto a belt, fluids into a pipe. Some resources also cost a fluid to bring in (see cost.lua).
--- Opening an input combinator shows a custom gui with only the allowed resources (see gui.lua).
+-- Opening an input combinator shows a custom gui with only the unlocked resources (see gui.lua).
+-- Which resources those are depends on the research of the force (see sources.lua and unlocks.lua).
 -- A combinator is sorted when it is changed in that gui, its gui is closed, settings are pasted onto it,
 -- or an undo/redo is applied:
 --   active  - has a signal and a target, fed every config.feedInterval ticks
@@ -14,6 +15,7 @@ local config = require("shared.config")
 local utils = require("shared.utils")
 local combinator = require("runtime.inputs.combinator")
 local inputCost = require("runtime.inputs.cost")
+local unlocks = require("runtime.inputs.unlocks")
 local gui = require("runtime.inputs.gui")
 local setup = require("runtime.inputs.setup")
 
@@ -97,7 +99,8 @@ local function sortInput(entity)
 	combinator.removeInvalidSignals(behavior)
 
 	local kind, name = combinator.getSelectedSignal(behavior)
-	local cost = kind and name and inputCost.get(kind, name) or nil
+	local unlocked = kind and name and unlocks.get(entity.force --[[@as LuaForce]], kind, name) or nil
+	local cost = unlocked and unlocked.cost or nil
 
 	-- Kept while the combinator is switched off, so the fluid in the pipe is not lost
 	updateCostPipes(entity, cost)
@@ -160,9 +163,12 @@ local function payCost(input)
 	return inputCost.pay(input.cost, getStorage().costPipes[input.combinator.unit_number])
 end
 
+---@type defines.transport_line[]
+local lanes = { defines.transport_line.left_line, defines.transport_line.right_line }
+
 ---@param input ActiveInput
 local function insertOnBothLanes(input)
-	for lane = 1, 2 do
+	for _, lane in ipairs(lanes) do
 		local line = input.target.get_transport_line(lane)
 		if line.can_insert_at_back() and payCost(input) then
 			line.insert_at_back({ name = input.name, count = 1 })
@@ -257,10 +263,10 @@ local function onSetupInputsCommand(command)
 	local placed = setup.placeCombinators(player.surface, player.force --[[@as LuaForce]], player.position)
 	scanAll()
 
-	player.print({ "message.setup-inputs-placed", placed, player.surface.name })
+	player.print({ "f3e-message.setup-inputs-placed", placed, player.surface.name })
 end
 
-commands.add_command(const.commands.setupInputs, { "command-help.setup-inputs" }, onSetupInputsCommand)
+commands.add_command(const.commands.setupInputs, { "f3e-command-help.setup-inputs" }, onSetupInputsCommand)
 
 -- Events
 
@@ -331,4 +337,6 @@ return {
 	on_load = updateTickHandlers,
 	on_configuration_changed = scanAll,
 	events = events,
+	---Sorts every input combinator again, clearing what is not unlocked
+	rescan = scanAll,
 }
