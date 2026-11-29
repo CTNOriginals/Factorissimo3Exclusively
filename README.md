@@ -88,7 +88,23 @@ A change that needs a running game to be adjusted gets a step at the end of the 
 
 ### Changelog
 
-Changes go into the entry at the top of `src/changelog.txt`, which has `Version: $(VERSION)` until it is released. Builds fill in the current version. When releasing, replace it with the version being tagged and add the `Date:` line, before tagging. `make release` fails when that was forgotten.
+Changes go into the entry at the top of `src/changelog.txt`, which has `Version: $(VERSION)` until it is released. Builds fill in the current version. Leave the placeholder in place, releasing replaces it.
+
+### Releasing
+
+Merge into `stable`, check it out, pull, and run one of:
+
+| Command              | Releases                                       |
+| -------------------- | ---------------------------------------------- |
+| `make release-patch` | The last patch number plus the commits since it |
+| `make release-minor` | The next minor version                         |
+| `make release-major` | The next major version                         |
+
+That heads the unreleased entry with the version and date, commits and tags it, starts the next entry, pushes `stable` with the tag and publishes the GitHub release. It needs `gh`, logged in.
+
+Merge `stable` back into `dev` right afterwards. A changelog line added on `dev` before that is merged into the released entry without a conflict.
+
+If only the publishing failed, run `make release`, which publishes the latest tag again.
 
 ### Editing the map
 
