@@ -1,5 +1,6 @@
 ---------------------------------------------------------------------------------------------------
-Version: $(VERSION)
+Version: 0.5.0
+Date: 2026-11-29
   Major Features:
     - The input picker is worked out from the game: it offers what only the world gives, which adds wood and raw fish.
     - Inputs unlock with the building that harvests them: water with the offshore pump, crude oil with the pumpjack, uranium ore with the electric mining drill and uranium mining.
