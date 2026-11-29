@@ -46,8 +46,6 @@ Mining is impossible in here, so a technology that asks for a resource to be min
 
 Update the mod and load your game: the scripts run from the mod, and the game is brought up to date on loading. If something seems to have been missed, an admin can run `/f3e-resync` to do that again.
 
-Bringing a game up to date can clear a resource from a combinator when its unlock rule changed, such as uranium ore without the electric mining drill researched.
-
 Games started on version 0.4.9 or earlier keep working, but a save keeps its own copy of the scripts it was started with, so they do not get new features.
 
 ## Optional mods
@@ -73,7 +71,7 @@ Requires `make`, `git` and `awk`. `make package` uses `zip`, or the `tar.exe` th
 
 A save keeps a copy of the scenario's scripts, which updating the mod leaves as they were. So the scenario's `src/control.lua` only runs `mod/scenario.lua`, and all code and strings live in `mod`. Keep it that way, anything else in `src` is stuck in the games already started.
 
-The mod's code only runs in games started from the scenario, so it has no `control.lua`. Its prototypes and locale are loaded in every game though, so give new names there a prefix, like the `f3e-` locale sections.
+The mod's code must only run in games started from the scenario, so keep it without a `control.lua` or `migrations` folder. Its prototypes and locale are loaded in every game though, so give new names there a prefix, like the `f3e-` locale sections.
 
 A change that needs a running game to be adjusted gets a step at the end of the list in `mod/runtime/migrations/init.lua`. A step has to be safe to run twice. Steps run when the mod version changed, which also goes for the scenario map: it carries the storage it was saved with.
 
