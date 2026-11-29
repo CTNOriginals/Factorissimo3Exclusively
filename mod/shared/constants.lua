@@ -42,7 +42,7 @@ M.unlimitedMapSize = 2000000
 
 -- Sprites
 
----Pipe that connects towards the combinator, per direction of the combinator, defined in mod/data.lua
+---Pipe that connects towards the combinator, per direction of the combinator, defined in data.lua
 ---@type {[defines.direction]: string}
 M.pipeConnectionSprites = {
 	[defines.direction.north] = M.name .. "-pipe-t-up",
@@ -59,7 +59,7 @@ M.gui.inputFrame = M.gui.prefix .. "input"
 ---Tag key that holds the action of an element, prefixed so elements of other mods are never mistaken for ours
 M.gui.actionTag = M.gui.prefix .. "action"
 
----Custom inputs that close the gui, defined in mod/data.lua
+---Custom inputs that close the gui, defined in data.lua
 M.gui.closeInputs = {
 	M.name .. "-clear-cursor",
 	M.name .. "-pipette",
@@ -70,10 +70,12 @@ M.gui.closeInputs = {
 M.commands = {}
 M.commands.setupInputs = "setup-inputs"
 M.commands.setupFloor = "setup-floor"
+---Brings the game up to date by hand
+M.commands.resync = "f3e-resync"
 
 -- Floor
 
----The pole that powers the whole floor, defined in mod/data.lua
+---The pole that powers the whole floor, defined in data.lua
 M.floorPole = M.name .. "-floor-pole"
 
 -- Factorissimo

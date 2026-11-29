@@ -52,7 +52,7 @@ local function buildTitlebar(frame)
 	titlebar.add({
 		type = "label",
 		style = "frame_title",
-		caption = { "gui.input-title" },
+		caption = { "f3e-gui.input-title" },
 		ignored_by_interaction = true,
 	})
 
@@ -100,7 +100,7 @@ local function buildChoices(parent, force)
 		type = "sprite-button",
 		style = "slot_button",
 		sprite = "utility/trash",
-		tooltip = { "gui.input-clear" },
+		tooltip = { "f3e-gui.input-clear" },
 		tags = actionTags("clear"),
 	})
 
@@ -129,7 +129,7 @@ end
 ---@param reason string
 local function reportNotSet(player, entity, reason)
 	log("Input combinator " .. entity.unit_number .. " on " .. entity.surface.name .. " not set: " .. reason)
-	player.print({ "message.input-not-set" })
+	player.print({ "f3e-message.input-not-set" })
 end
 
 ---Puts the resource in the first slot, or clears the resources without a kind
@@ -186,6 +186,16 @@ M.close = function(player)
 	return gui.combinator.valid and gui.combinator or nil
 end
 
+---Closes every open input gui
+M.closeAll = function()
+	for playerIndex in pairs(getStorage()) do
+		local player = game.get_player(playerIndex)
+		if player then
+			M.close(player)
+		end
+	end
+end
+
 ---Opens the gui for the combinator in place of the vanilla one
 ---@param player LuaPlayer
 ---@param entity LuaEntity
@@ -209,8 +219,8 @@ M.open = function(player, entity)
 
 	local switch = content.add({
 		type = "switch",
-		left_label_caption = { "gui.input-off" },
-		right_label_caption = { "gui.input-on" },
+		left_label_caption = { "f3e-gui.input-off" },
+		right_label_caption = { "f3e-gui.input-on" },
 		tags = actionTags("toggle"),
 	})
 	switch.style.bottom_margin = 8

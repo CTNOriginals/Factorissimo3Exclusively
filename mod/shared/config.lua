@@ -1,5 +1,5 @@
 ---Settings to tweak the scenario with.
----A game keeps the scripts it was started with, so changes only apply to new games.
+---Read every time a game is loaded. What is already built, like the floor, stays as it was built.
 
 local M = {}
 

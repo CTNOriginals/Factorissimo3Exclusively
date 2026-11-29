@@ -10,7 +10,7 @@ M.RequireEditor = function(player, command)
 		return true
 	end
 
-	player.print({ "message.command-editor-only", command })
+	player.print({ "f3e-message.command-editor-only", command })
 	return false
 end
 
