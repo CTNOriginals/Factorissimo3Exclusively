@@ -112,36 +112,29 @@ release: ##@release Publish the latest tag as a GitHub release, packaged from th
 
 CHANGELOG:=$(MOD_SRC)/changelog.txt
 
-# Releases the unreleased changelog entry, with $(1) being the .make target that tags the version.
-# The changelog is checked first, so no tag is made when there is nothing to release.
+# Releases the unreleased changelog entry as version $(1): the entry gets the version and date
+# and is tagged, then the next entry is started and everything is pushed and published.
+# The temporary file is kept out of src, so a failed release leaves nothing that would be built.
 define cut-release
 	@test "$$(git branch --show-current)" = "stable" || { echo "Releases are made from stable"; exit 1; }
-	@awk -f scripts/changelog-stamp.awk "$(CHANGELOG)" >/dev/null
-	$(MAKE) $(1)
-	$(MAKE) finish-release
-endef
-
-.PHONY: release-patch release-minor release-major finish-release
-
-release-patch: ##@release Date and tag the unreleased changelog entry as a patch, then publish it
-	$(call cut-release,patch)
-
-release-minor: ##@release Date and tag the unreleased changelog entry as a minor version, then publish it
-	$(call cut-release,minor)
-
-release-major: ##@release Date and tag the unreleased changelog entry as a major version, then publish it
-	$(call cut-release,major)
-
-# Only run by the targets above, in a new make so that LAST_VERSION is the version they tagged.
-# The tag is moved onto the commit that writes that version in the changelog, before it is pushed.
-# The temporary file is kept out of src, so a failure leaves nothing that would be built.
-finish-release:
-	awk -v version="$(LAST_VERSION)" -v date="$$(date +%Y-%m-%d)" -f scripts/changelog-stamp.awk "$(CHANGELOG)" > changelog.tmp
+	awk -v version="$(1)" -v date="$$(date +%Y-%m-%d)" -f scripts/changelog-stamp.awk "$(CHANGELOG)" > changelog.tmp
 	mv changelog.tmp "$(CHANGELOG)"
-	git commit -m "docs(changelog): $(LAST_VERSION)" "$(CHANGELOG)"
-	git tag -f "$(LAST_TAG)"
+	git commit -m "docs(changelog): $(1)" "$(CHANGELOG)"
+	git tag "v$(1)"
 	{ head -n 1 "$(CHANGELOG)" && echo 'Version: $$(VERSION)' && cat "$(CHANGELOG)"; } > changelog.tmp
 	mv changelog.tmp "$(CHANGELOG)"
 	git commit -m "docs(changelog): start the next entry" "$(CHANGELOG)"
-	git push --atomic origin stable "$(LAST_TAG)"
+	git push --atomic origin stable "v$(1)"
 	$(MAKE) release
+endef
+
+.PHONY: release-patch release-minor release-major
+
+release-patch: ##@release Date and tag the unreleased changelog entry as a patch, then publish it
+	$(call cut-release,$(VERSION))
+
+release-minor: ##@release Date and tag the unreleased changelog entry as a minor version, then publish it
+	$(call cut-release,$(MAJOR).$(NEXT_MINOR).0)
+
+release-major: ##@release Date and tag the unreleased changelog entry as a major version, then publish it
+	$(call cut-release,$(NEXT_MAJOR).0.0)
