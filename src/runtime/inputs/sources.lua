@@ -1,7 +1,8 @@
 -- Detects which resources can be fed in, and which of them a force can harvest.
 --
--- Inputs are what only the world gives: what mining a resource, tree, rock or fish gives, and the fluid of tiles,
--- minus anything a recipe produces. A force unlocks them with what harvests them:
+-- Inputs are what only the world gives, on the planet the floor is on: what mining a resource, tree, rock or fish
+-- that the planet generates gives, and the fluid of its tiles, minus anything that can be made from the rest of those.
+-- A force unlocks them with what harvests them:
 --   - trees, rocks, fish and resources a character can mine are open from the start
 --   - other resources need a mining drill of their category that the force can build.
 --     Resources mined with a fluid also need that drill to take a fluid, and the mining with fluid research
@@ -26,6 +27,12 @@
 ---@class (exact) UnlockedSources
 ---@field inputs {[string]: UnlockedInput} Keyed by M.key
 ---@field entities {[string]: true} Entities the force can mine, by name
+
+---@class (exact) MakingRecipe
+---@field ingredients string[] Keys, see M.key
+---@field products string[] Keys, see M.key
+
+local config = require("shared.config")
 
 local M = {}
 
@@ -97,20 +104,99 @@ local function getItemRecipes()
 	return itemRecipes
 end
 
----What a recipe produces, by key. Recipes that only undo another, like emptying a barrel, do not count.
----@return {[string]: true}
-local function getCraftable()
-	local craftable = {}
+---@param parts (Ingredient|Product)[]
+---@return string[]
+local function getKeys(parts)
+	local keys = {}
+	for _, part in ipairs(parts) do
+		table.insert(keys, M.key(part.type, part.name))
+	end
+
+	return keys
+end
+
+---The recipes that count as making something. Recipes that only undo another, like emptying a barrel, do not count,
+---nor do recipes without ingredients, which pump or drill rather than make.
+---@return MakingRecipe[]
+local function getMakingRecipes()
+	local recipes = {}
 
 	for _, recipe in pairs(prototypes.recipe) do
-		if recipe.allow_decomposition then
-			for _, product in pairs(recipe.products) do
-				craftable[M.key(product.type, product.name)] = true
-			end
+		if recipe.allow_decomposition and #recipe.ingredients > 0 then
+			table.insert(recipes, { ingredients = getKeys(recipe.ingredients), products = getKeys(recipe.products) })
 		end
 	end
 
-	return craftable
+	return recipes
+end
+
+---@param set {[string]: true}
+---@param keys string[]
+---@return boolean
+local function hasAll(set, keys)
+	for _, key in ipairs(keys) do
+		if not set[key] then
+			return false
+		end
+	end
+
+	return true
+end
+
+---True if the recipes can make the target out of the other resources, so a recipe that needs the target itself,
+---like recycling it or breeding fish, or needs something from another planet, does not count
+---@param target string
+---@param resources {[string]: InputSource}
+---@param recipes MakingRecipe[]
+---@return boolean
+local function canMake(target, resources, recipes)
+	---@type {[string]: true}
+	local reachable = {}
+	for key in pairs(resources) do
+		if key ~= target then
+			reachable[key] = true
+		end
+	end
+
+	local grew = true
+	while grew do
+		grew = false
+
+		for _, recipe in ipairs(recipes) do
+			if hasAll(reachable, recipe.ingredients) then
+				for _, key in ipairs(recipe.products) do
+					if not reachable[key] then
+						reachable[key] = true
+						grew = true
+					end
+				end
+			end
+		end
+
+		if reachable[target] then
+			return true
+		end
+	end
+
+	return false
+end
+
+---True if the map generation places the entity, by its name or by its autoplace control
+---@param mapGen MapGenSettings
+---@param entity LuaEntityPrototype
+---@return boolean
+local function isGenerated(mapGen, entity)
+	local autoplace = entity.autoplace_specification
+	if not autoplace then
+		return false
+	end
+
+	local listed = mapGen.autoplace_settings.entity
+	if listed and listed.settings[entity.name] then
+		return true
+	end
+
+	return autoplace.control ~= nil and mapGen.autoplace_controls[autoplace.control] ~= nil
 end
 
 ---@param entity LuaEntityPrototype
@@ -176,7 +262,9 @@ M.getAll = function()
 		return worldSources
 	end
 
-	local craftable = getCraftable()
+	-- What the planet generates, read from the planet since the settings of its surface can be changed
+	local mapGen = prototypes.space_location[config.floor.surface].map_gen_settings --[[@as MapGenSettings]]
+	---Everything the planet gives, including what can also be made
 	---@type {[string]: InputSource}
 	local byKey = {}
 
@@ -186,7 +274,7 @@ M.getAll = function()
 	local function add(kind, name, harvest)
 		local key = M.key(kind, name)
 		local prototype = prototypes[kind][name]
-		if craftable[key] or prototype.hidden or prototype.parameter then
+		if prototype.hidden or prototype.parameter then
 			return
 		end
 
@@ -196,7 +284,7 @@ M.getAll = function()
 
 	for _, entity in pairs(prototypes.entity) do
 		local mining = entity.mineable_properties
-		if (entity.type == "resource" or naturalTypes[entity.type]) and mining.minable then
+		if (entity.type == "resource" or naturalTypes[entity.type]) and mining.minable and isGenerated(mapGen, entity) then
 			local harvest = getEntityHarvest(entity)
 
 			for _, product in pairs(mining.products or {}) do
@@ -209,15 +297,17 @@ M.getAll = function()
 		end
 	end
 
+	local tiles = mapGen.autoplace_settings.tile
 	for _, tile in pairs(prototypes.tile) do
-		if tile.fluid then
+		if tile.fluid and tiles and tiles.settings[tile.name] then
 			add("fluid", tile.fluid.name, { method = "pump" })
 		end
 	end
 
+	local recipes = getMakingRecipes()
 	worldSources = {}
-	for _, source in pairs(byKey) do
-		local kept = applyRules(source)
+	for key, source in pairs(byKey) do
+		local kept = not canMake(key, byKey, recipes) and applyRules(source)
 		if kept then
 			table.insert(worldSources, kept)
 		end
