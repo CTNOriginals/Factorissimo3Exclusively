@@ -38,9 +38,9 @@ M.floor = {
 	surface = "nauvis",
 	---Force whose research decides the lights and greenhouse upgrades of the floors, and who owns their combinators
 	force = "player",
-	---Planets whose day and night keep running, whatever the lights upgrade,
-	---since lightning only strikes at night and is what powers them
-	runningDaytime = { fulgora = true },
+	---Planets with lightning. Their day and night keep running, whatever the lights upgrade, since lightning
+	---only strikes at night and is what powers them, and their inputs are ones that lightning leaves alone
+	lightningPlanets = { fulgora = true },
 	---Factorissimo layout whose shape the floor copies
 	layout = "factory-3",
 	floorTile = "factory-floor",

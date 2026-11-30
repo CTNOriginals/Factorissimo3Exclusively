@@ -32,6 +32,17 @@ for _, side in ipairs({ "up", "down", "left", "right" }) do
 	})
 end
 
+-- Inputs on planets with lightning are their own copy of the constant combinator, so that it can be
+-- exempted from lightning (see data-final-fixes.lua) without changing the constant combinators of other games
+local input = table.deepcopy(data.raw["constant-combinator"]["constant-combinator"])
+input.name = "factorissimo3-exclusively-lightning-proof-input"
+input.localised_name = { "entity-name.constant-combinator" }
+input.localised_description = { "entity-description.constant-combinator" }
+input.hidden_in_factoriopedia = true
+input.fast_replaceable_group = nil
+input.next_upgrade = nil
+data:extend({ input })
+
 -- The main factory floor is not a real factory, so it gets its own copy of the power pole inside factories:
 -- one pole that powers the whole floor. It is not hidden, since Factorissimo only connects the power of
 -- factories built on the floor to poles that are not.

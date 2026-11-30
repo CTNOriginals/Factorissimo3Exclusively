@@ -143,7 +143,7 @@ local function scanAll()
 	storage.inputs = { active = {}, waiting = {}, costPipes = getStorage().costPipes }
 
 	for _, surface in pairs(game.surfaces) do
-		for _, entity in pairs(surface.find_entities_filtered({ name = const.inputEntity })) do
+		for _, entity in pairs(surface.find_entities_filtered({ name = const.inputEntities })) do
 			if combinator.isInput(entity) then
 				sortInput(entity)
 			end

@@ -42,11 +42,13 @@ local function isGrouped(section)
 	return section.group ~= nil and section.group ~= ""
 end
 
----True if the entity is a constant combinator standing on a void tile
+---True if the entity is an input combinator: a constant combinator, or its copy, standing on a void tile
 ---@param entity LuaEntity?
 ---@return boolean
 M.isInput = function(entity)
-	if not entity or not entity.valid or entity.name ~= const.inputEntity then
+	if not entity or not entity.valid
+		or entity.name ~= const.inputEntity and entity.name ~= const.lightningProofInput
+	then
 		return false
 	end
 

@@ -190,7 +190,7 @@ local function applyUpgrades()
 	local hasGreenhouse = hasResearched(force, const.factorissimo.greenhouseTechnology)
 
 	for _, surface in ipairs(planets.floorSurfaces()) do
-		if config.floor.runningDaytime[surface.name] then
+		if config.floor.lightningPlanets[surface.name] then
 			surface.freeze_daytime = false
 		else
 			surface.daytime = hasLights and 1 or 0.5
