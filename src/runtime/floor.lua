@@ -142,7 +142,8 @@ M.build = function(surface, force, keepFromPlayers)
 		table.insert(tiles, { name = config.floor.floorTile, position = { connection.inside_x, connection.inside_y } })
 	end
 
-	surface.set_tiles(tiles)
+	-- The void is laid first and the floor over it, so removing what collides would also hit what ends up on the floor
+	surface.set_tiles(tiles, true, not keepFromPlayers)
 
 	-- On the entrance platform, in the row Factorissimo puts its own pole in
 	local poleX = entrance and (entrance.x1 + entrance.x2) / 2 or 0
