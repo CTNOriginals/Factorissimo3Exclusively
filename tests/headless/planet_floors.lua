@@ -9,7 +9,8 @@ local expected = {
 		"item/carbon", "item/sulfur", "fluid/sulfuric-acid", "fluid/lava",
 	},
 	gleba = {
-		"item/stone", "item/wood", "item/iron-ore", "item/copper-ore", "item/yumako", "item/jellynut", "fluid/water",
+		"item/stone", "item/wood", "item/iron-ore", "item/copper-ore", "item/yumako", "item/jellynut",
+		"item/pentapod-egg", "fluid/water",
 	},
 	fulgora = { "item/scrap", "fluid/heavy-oil" },
 	aquilo = {
