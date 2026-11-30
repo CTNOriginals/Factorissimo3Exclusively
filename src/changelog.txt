@@ -1,5 +1,8 @@
 ---------------------------------------------------------------------------------------------------
 Version: $(VERSION)
+  Bugfixes:
+    - Fixed the input picker offering only scrap with Space Age or the Recycler mod. It now offers what the planet of the floor gives, and nothing from other planets.
+    - Fixed the scenario start popup with "removed content".
 ---------------------------------------------------------------------------------------------------
 Version: 0.5.0
 Date: 2026-11-29

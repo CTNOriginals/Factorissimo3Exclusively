@@ -1,3 +1,6 @@
 [submodule ".make"]
 	path = .make
 	url = https://github.com/CTNOriginals/.make
+[submodule ".factorio-headless"]
+	path = .factorio-headless
+	url = https://github.com/CTNOriginals/factorio-headless.git

@@ -30,6 +30,7 @@ M.setupRadius = 64
 ---The main factory floor, which /setup-floor builds on the surface instead of inside a factory,
 ---so the factories built on it count as built in the open world.
 M.floor = {
+	---Also the planet whose resources are the inputs
 	surface = "nauvis",
 	---Force whose research decides the lights and greenhouse upgrades of the floor
 	force = "player",

@@ -14,7 +14,7 @@ Screenshots of the scenario, at the start and early in the game (click for full 
 - Factories built on that floor need no recursion research, since it is not a real factory. Deeper nesting follows Factorissimo's rules
 - Resources come in through the gaps in the walls, chosen with the combinator just outside each gap
 - Items are fed onto belts, fluids into pipes
-- A picker that only offers what the world gives and no recipe makes, anything else is cleared from the combinators
+- A picker that only offers what Nauvis gives and cannot be made from the rest of it, anything else is cleared from the combinators
 - Resources unlock with the building that would harvest them
 - Uranium ore needs sulfuric acid, like mining it does: picking it builds pipes around the combinator to deliver it to
 - Oil processing and uranium processing, which normally need the resource mined, are researched as soon as it unlocks
@@ -31,7 +31,7 @@ For uranium ore, also deliver sulfuric acid: pipes are built around the combinat
 
 ### Unlocking resources
 
-The list is worked out from the game's prototypes, so resources added by other mods follow the same rules:
+The list is worked out from the game's prototypes, so resources that other mods add to Nauvis follow the same rules. Resources of other planets are not offered.
 
 | Resource                                       | Unlocks with                                                         |
 | ---------------------------------------------- | -------------------------------------------------------------------- |
@@ -66,6 +66,15 @@ git clone --recursive https://github.com/CTNOriginals/Factorissimo3Exclusively.g
 - Run `make help` to see the available commands
 
 Requires `make`, `git` and `awk`. `make package` uses `zip`, or the `tar.exe` that comes with Windows when `zip` is missing.
+
+### Tests
+
+The tests in `tests/headless` run the scenario headless with [factorio-headless](https://github.com/CTNOriginals/factorio-headless), the `.factorio-headless` submodule. Its settings for this mod are in `factorio-headless.json`. It needs [Go](https://go.dev/dl/) 1.27.1 or newer, and `FACTORIO_HEADLESS_DATA` in `.env`: a folder outside the project where the runs write their config, logs and mods.
+
+- `make test` runs all the tests.
+- `make headless` opens its shell, to run single tests like `test floor --without space-age` or a local server with `server`.
+
+`sandbox_destroy` needs Blueprint Sandboxes and flib in the mods folder, run it with `test sandbox_destroy --with blueprint-sandboxes,flib`.
 
 ### Layout
 
