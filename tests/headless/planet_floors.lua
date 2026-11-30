@@ -75,6 +75,18 @@ return function()
 	end
 
 	force.research_all_technologies()
+	-- The lights and greenhouse upgrades reach every floor
+	local greenhouse = technologies["factory-upgrade-greenhouse"]
+	for planet in pairs(expected) do
+		local surface = game.planets[planet].surface
+		if planet ~= "fulgora" then
+			assert(surface.daytime == 1, planet .. " is not lit, daytime " .. surface.daytime)
+		end
+		if greenhouse and greenhouse.researched then
+			assert(surface.get_property("solar-power") > 0, planet .. " has no solar power after the greenhouse")
+		end
+	end
+
 	for planet, inputs in pairs(expected) do
 		local combinator = helpers.visit(player, planet)
 		local offered = helpers.pickSorted(player, combinator)
