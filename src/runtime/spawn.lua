@@ -49,13 +49,21 @@ local function onForceCreated(event)
 	setForceSpawn(event.force)
 end
 
+---Runs after floor.lua, which gives a new planet its floor
+---@param event EventData.on_surface_created
+local function onSurfaceCreated(event)
+	local surface = game.get_surface(event.surface_index)
+	if surface and planets.isPlanetSurface(surface) then
+		M.setAll()
+	end
+end
+
 M.on_init = M.setAll
 M.on_configuration_changed = M.setAll
 M.events = {
 	[defines.events.on_player_created] = onPlayerCreated,
 	[defines.events.on_force_created] = onForceCreated,
-	-- Runs after floor.lua, which gives a new planet its floor
-	[defines.events.on_surface_created] = M.setAll,
+	[defines.events.on_surface_created] = onSurfaceCreated,
 }
 
 return M
