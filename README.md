@@ -67,6 +67,15 @@ git clone --recursive https://github.com/CTNOriginals/Factorissimo3Exclusively.g
 
 Requires `make`, `git` and `awk`. `make package` uses `zip`, or the `tar.exe` that comes with Windows when `zip` is missing.
 
+### Tests
+
+The tests in `tests/headless` run the scenario headless with [factorio-headless](https://github.com/CTNOriginals/factorio-headless), the `.factorio-headless` submodule. Its settings for this mod are in `factorio-headless.json`. It needs [Go](https://go.dev/dl/) 1.27.1 or newer, and `FACTORIO_HEADLESS_DATA` in `.env`: a folder outside the project where the runs write their config, logs and mods.
+
+- `make test` runs all the tests.
+- `make headless` opens its shell, to run single tests like `test floor --without space-age` or a local server with `server`.
+
+`sandbox_destroy` needs Blueprint Sandboxes and flib in the mods folder, run it with `test sandbox_destroy --with blueprint-sandboxes,flib`.
+
 ### Layout
 
 `src` is the mod as it ships: a build copies it, adds the license and this readme, and fills in the version.
