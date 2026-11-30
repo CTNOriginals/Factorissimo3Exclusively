@@ -2,6 +2,7 @@
 
 local const = require("shared.constants")
 local utils = require("shared.utils")
+local planets = require("shared.planets")
 local unlocks = require("runtime.inputs.unlocks")
 
 local M = {}
@@ -13,12 +14,13 @@ local function getSignalType(signal)
 	return signal.type or "item"
 end
 
----True if the signal is a resource that the force has unlocked
+---True if the signal is a resource that the force of the combinator has unlocked on its planet
 ---@param signal SignalFilter.struct
----@param force LuaForce
+---@param entity LuaEntity The combinator
 ---@return boolean
-local function isAllowed(signal, force)
-	return unlocks.get(force, getSignalType(signal), signal.name) ~= nil
+local function isAllowed(signal, entity)
+	local force = entity.force --[[@as LuaForce]]
+	return unlocks.get(force, planets.ofSurface(entity.surface), getSignalType(signal), signal.name) ~= nil
 end
 
 ---The signal in the slot. The game may also give a signal as just its name, which is turned into a table.
@@ -78,7 +80,7 @@ M.removeInvalidSignals = function(behavior)
 		if not isGrouped(section) then
 			for index = 1, section.filters_count do
 				local signal = getSignal(section, index)
-				if signal and signal.name and not isAllowed(signal, behavior.entity.force --[[@as LuaForce]]) then
+				if signal and signal.name and not isAllowed(signal, behavior.entity) then
 					section.clear_slot(index)
 				end
 			end
@@ -108,10 +110,10 @@ M.getSelectedSignal = function(behavior)
 		return nil
 	end
 
-	local force = behavior.entity.force --[[@as LuaForce]]
+	local entity = behavior.entity
 	for index = 1, section.filters_count do
 		local signal = getSignal(section, index)
-		if signal and signal.name and isAllowed(signal, force) then
+		if signal and signal.name and isAllowed(signal, entity) then
 			return getSignalType(signal) --[[@as InputKind]], signal.name
 		end
 	end
@@ -121,11 +123,11 @@ end
 
 ---Clears every allowed signal of the section, so none is left to take over as the resource
 ---@param section LuaLogisticSection
----@param force LuaForce
-M.clearAllowedSignals = function(section, force)
+---@param entity LuaEntity The combinator of the section
+M.clearAllowedSignals = function(section, entity)
 	for index = 1, section.filters_count do
 		local signal = getSignal(section, index)
-		if signal and signal.name and isAllowed(signal, force) then
+		if signal and signal.name and isAllowed(signal, entity) then
 			section.clear_slot(index)
 		end
 	end

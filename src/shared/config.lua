@@ -12,10 +12,13 @@ M.feedInterval = 1
 M.retryInterval = 300
 
 ---Fluid per second that a single input feeds, so throughput takes more inputs like it does for items.
----Water matches an offshore pump, crude oil a decent oil field of around 8 pumpjacks.
+---Water, lava, heavy oil and ammoniacal solution match an offshore pump, crude oil a decent oil field of around 8 pumpjacks.
 ---@type {[string]: number}
 M.fluidRates = {
 	["water"] = 1200,
+	["lava"] = 1200,
+	["heavy-oil"] = 1200,
+	["ammoniacal-solution"] = 1200,
 	["crude-oil"] = 150,
 }
 
@@ -30,7 +33,7 @@ M.setupRadius = 64
 ---The main factory floor, which /setup-floor builds on the surface instead of inside a factory,
 ---so the factories built on it count as built in the open world.
 M.floor = {
-	---Also the planet whose resources are the inputs
+	---The planet the scenario starts on, every other planet gets a floor of its own
 	surface = "nauvis",
 	---Force whose research decides the lights and greenhouse upgrades of the floor
 	force = "player",

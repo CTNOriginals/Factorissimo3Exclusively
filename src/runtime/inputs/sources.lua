@@ -1,9 +1,9 @@
--- Detects which resources can be fed in, and which of them a force can harvest.
+-- Detects which resources can be fed in on a planet, and which of them a force can harvest.
 --
--- Inputs are what only the world gives, on the planet the floor is on: what mining a resource, tree, rock or fish
--- that the planet generates gives, and the fluid of its tiles, minus anything that can be made from the rest of those.
+-- Inputs are what only the world gives on the planet: its resource deposits and the fluids of its tiles,
+-- plus what mining its trees, rocks, fish and plants gives, minus anything of that which can be made from the rest.
 -- A force unlocks them with what harvests them:
---   - trees, rocks, fish and resources a character can mine are open from the start
+--   - trees, rocks, fish, plants and resources a character can mine are open from the start
 --   - other resources need a mining drill of their category that the force can build.
 --     Resources mined with a fluid also need that drill to take a fluid, and the mining with fluid research
 --   - the fluid of a tile needs an offshore pump that the force can build
@@ -32,8 +32,6 @@
 ---@field ingredients string[] Keys, see M.key
 ---@field products string[] Keys, see M.key
 
-local config = require("shared.config")
-
 local M = {}
 
 ---Entity types the world is made of, besides resources
@@ -41,6 +39,17 @@ local naturalTypes = {
 	["tree"] = true,
 	["simple-entity"] = true,
 	["fish"] = true,
+	["plant"] = true,
+}
+
+---Per item override rules per planet: true offers an input although recipes there make it, false never offers it
+---@type {[string]: {[string]: boolean}}
+local overrides = {
+	-- Foundries get stone out of lava, but building the first one takes stone
+	vulcanus = { ["item/stone"] = true },
+	-- Ruins and icebergs also give these, which are made things rather than raw materials
+	fulgora = { ["item/iron-stick"] = false },
+	aquilo = { ["item/ice-platform"] = false },
 }
 
 ---The required fluid of a resource is per this many mining operations
@@ -48,8 +57,8 @@ local miningFluidBatch = 10
 
 -- Everything below is only derived from prototypes, so it is the same for everyone and safe to keep out of storage
 
----@type InputSource[]?
-local worldSources
+---@type {[string]: InputSource[]} Keyed by the planet
+local worldSources = {}
 ---@type {[string]: string[]}? Names of the recipes that give an item, by item name
 local itemRecipes
 ---@type {drills: LuaEntityPrototype[], pumps: LuaEntityPrototype[], characterCategories: {[string]: true}}?
@@ -196,7 +205,8 @@ local function isGenerated(mapGen, entity)
 		return true
 	end
 
-	return autoplace.control ~= nil and mapGen.autoplace_controls[autoplace.control] ~= nil
+	local controls = mapGen.autoplace_controls
+	return autoplace.control ~= nil and controls ~= nil and controls[autoplace.control] ~= nil
 end
 
 ---@param entity LuaEntityPrototype
@@ -224,14 +234,6 @@ local function getEntityHarvest(entity)
 	}
 end
 
----The one place for per item override rules: every detected input passes through here, and is left out on nil.
----Nothing is overridden yet.
----@param source InputSource
----@return InputSource?
-local function applyRules(source)
-	return source
-end
-
 ---Items before fluids, each in the order the game lists them
 ---@param a InputSource
 ---@param b InputSource
@@ -255,23 +257,28 @@ local function isBefore(a, b)
 	return false
 end
 
----Every input there is, whether or not anyone has unlocked it
+---Every input the planet has, whether or not anyone has unlocked it
+---@param planet string
 ---@return InputSource[]
-M.getAll = function()
-	if worldSources then
-		return worldSources
+M.getAll = function(planet)
+	if worldSources[planet] then
+		return worldSources[planet]
 	end
 
 	-- What the planet generates, read from the planet since the settings of its surface can be changed
-	local mapGen = prototypes.space_location[config.floor.surface].map_gen_settings --[[@as MapGenSettings]]
+	local mapGen = prototypes.space_location[planet].map_gen_settings --[[@as MapGenSettings]]
 	---Everything the planet gives, including what can also be made
 	---@type {[string]: InputSource}
 	local byKey = {}
+	---Keys of what the resource deposits and tiles give
+	---@type {[string]: true}
+	local deposits = {}
 
 	---@param kind InputKind
 	---@param name string
 	---@param harvest InputHarvest
-	local function add(kind, name, harvest)
+	---@param isDeposit boolean
+	local function add(kind, name, harvest, isDeposit)
 		local key = M.key(kind, name)
 		local prototype = prototypes[kind][name]
 		if prototype.hidden or prototype.parameter then
@@ -280,18 +287,22 @@ M.getAll = function()
 
 		byKey[key] = byKey[key] or { kind = kind, name = name, harvests = {} }
 		table.insert(byKey[key].harvests, harvest)
+		if isDeposit then
+			deposits[key] = true
+		end
 	end
 
 	for _, entity in pairs(prototypes.entity) do
 		local mining = entity.mineable_properties
 		if (entity.type == "resource" or naturalTypes[entity.type]) and mining.minable and isGenerated(mapGen, entity) then
 			local harvest = getEntityHarvest(entity)
+			local isDeposit = entity.type == "resource"
 
 			for _, product in pairs(mining.products or {}) do
 				if product.type == "item" then
-					add("item", product.name, harvest)
+					add("item", product.name, harvest, isDeposit)
 				elseif product.type == "fluid" then
-					add("fluid", product.name, harvest)
+					add("fluid", product.name, harvest, isDeposit)
 				end
 			end
 		end
@@ -300,21 +311,28 @@ M.getAll = function()
 	local tiles = mapGen.autoplace_settings.tile
 	for _, tile in pairs(prototypes.tile) do
 		if tile.fluid and tiles and tiles.settings[tile.name] then
-			add("fluid", tile.fluid.name, { method = "pump" })
+			add("fluid", tile.fluid.name, { method = "pump" }, true)
 		end
 	end
 
 	local recipes = getMakingRecipes()
-	worldSources = {}
+	local planetOverrides = overrides[planet] or {}
+	---@type InputSource[]
+	local sources = {}
 	for key, source in pairs(byKey) do
-		local kept = not canMake(key, byKey, recipes) and applyRules(source)
-		if kept then
-			table.insert(worldSources, kept)
+		local keep = planetOverrides[key]
+		if keep == nil then
+			keep = deposits[key] or not canMake(key, byKey, recipes)
+		end
+
+		if keep then
+			table.insert(sources, source)
 		end
 	end
-	table.sort(worldSources, isBefore)
+	table.sort(sources, isBefore)
+	worldSources[planet] = sources
 
-	return worldSources
+	return sources
 end
 
 ---True if a recipe the force has enabled gives an item that places the entity
@@ -382,15 +400,16 @@ local canHarvest = {
 	end,
 }
 
----What the force can harvest right now.
+---What the force can harvest on the planet right now.
 ---An input only has a cost when every unlocked way of getting it takes a fluid.
 ---@param force LuaForce
+---@param planet string
 ---@return UnlockedSources
-M.getUnlocked = function(force)
+M.getUnlocked = function(force, planet)
 	---@type UnlockedSources
 	local unlocked = { inputs = {}, entities = {} }
 
-	for _, source in ipairs(M.getAll()) do
+	for _, source in ipairs(M.getAll(planet)) do
 		local key = M.key(source.kind, source.name)
 
 		for _, harvest in ipairs(source.harvests) do
