@@ -32,11 +32,15 @@ M.setupRadius = 64
 
 ---The main factory floor, which /setup-floor builds on the surface instead of inside a factory,
 ---so the factories built on it count as built in the open world.
+---Every other planet gets a floor like it when its surface is created.
 M.floor = {
-	---The planet the scenario starts on, every other planet gets a floor of its own
+	---Surface of the main floor, on the planet the scenario starts on
 	surface = "nauvis",
-	---Force whose research decides the lights and greenhouse upgrades of the floor
+	---Force whose research decides the lights and greenhouse upgrades of the floors, and who owns their combinators
 	force = "player",
+	---Planets whose day and night keep running, whatever the lights upgrade,
+	---since lightning only strikes at night and is what powers them
+	runningDaytime = { fulgora = true },
 	---Factorissimo layout whose shape the floor copies
 	layout = "factory-3",
 	floorTile = "factory-floor",
