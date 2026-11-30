@@ -101,7 +101,8 @@ local function sortInput(entity)
 	combinator.removeInvalidSignals(behavior)
 
 	local kind, name = combinator.getSelectedSignal(behavior)
-	local unlocked = kind and name and unlocks.get(entity.force --[[@as LuaForce]], planets.ofSurface(entity.surface), kind, name) or nil
+	local planet = planets.ofSurface(entity.surface)
+	local unlocked = kind and name and unlocks.get(entity.force --[[@as LuaForce]], planet, kind, name) or nil
 	local cost = unlocked and unlocked.cost or nil
 
 	-- Kept while the combinator is switched off, so the fluid in the pipe is not lost
