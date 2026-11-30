@@ -157,7 +157,7 @@ Inside the editor, these commands set up the map:
 - Space Age is covered by the headless tests, but has not been played through by hand.
 - On Aquilo the floor freezes like the planet around it would, so buildings on it need heat.
 - On Fulgora lightning strikes the floor as it does outside, so what you build needs lightning protection like any base there. Only the floor pole and the input combinators are left alone.
-- Not tested in multiplayer.
+- Not tested in multiplayer, so the scenario is not marked as compatible with it.
 - Inputs always feed normal quality resources.
 - Fluid resources that take a fluid to mine are fed for free. The base game has none.
 - The unlocked resources are updated when research changes, so a recipe that another script enables on its own is only picked up with the next research.

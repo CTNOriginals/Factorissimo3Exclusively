@@ -1,5 +1,5 @@
 {
 	"order": "a",
-	"multiplayer-compatible": true,
+	"multiplayer-compatible": false,
 	"is-main-game": true
 }
