@@ -1,8 +1,8 @@
 -- Keeps the unlocked inputs of every force per planet, which change with its research (see sources.lua for the rules).
 --
--- Some technologies are researched by mining a resource, which is impossible inside a floor.
--- Those are researched as soon as the resource is unlocked on a planet that has a floor,
--- and their prerequisites are done.
+-- Some technologies are researched by mining a resource or capturing a nest, which is impossible inside a floor.
+-- Mining ones are researched as soon as the resource is unlocked on a planet that has a floor,
+-- capturing ones need no nest, and both wait for their prerequisites.
 
 local planets = require("shared.planets")
 local sources = require("runtime.inputs.sources")
@@ -27,20 +27,37 @@ local function hasPrerequisites(technology)
 	return true
 end
 
----Researches the technologies that ask for mining one of the entities
+---@type {[string]: fun(trigger: ResearchTrigger, entities: {[string]: true}): boolean}
+local isImpossible = {
+	["mine-entity"] = function(trigger, entities)
+		for _, entity in ipairs(trigger.entities) do
+			if entities[entity] then
+				return true
+			end
+		end
+
+		return false
+	end,
+
+	-- No floor has nests
+	["capture-spawner"] = function()
+		return true
+	end,
+}
+
+---Researches the technologies whose trigger cannot be done inside a floor: capturing a nest,
+---and mining one of the entities
 ---@param force LuaForce
 ---@param entities {[string]: true}
-local function researchMined(force, entities)
+local function researchTriggers(force, entities)
 	for _, technology in pairs(force.technologies) do
 		local trigger = technology.prototype.research_trigger
+		local check = trigger and isImpossible[trigger.type]
 
-		if trigger and trigger.type == "mine-entity" and technology.enabled and not technology.researched then
-			for _, entity in ipairs(trigger.entities) do
-				if entities[entity] and hasPrerequisites(technology) then
-					technology.researched = true
-					break
-				end
-			end
+		if check and technology.enabled and not technology.researched and hasPrerequisites(technology)
+			and check(trigger, entities)
+		then
+			technology.researched = true
 		end
 	end
 end
@@ -78,7 +95,7 @@ local function update(force, research)
 		end
 	end
 
-	researchMined(force, entities)
+	researchTriggers(force, entities)
 end
 
 ---Updates every force, also needed when a planet gets its floor

@@ -2,16 +2,19 @@
 --
 -- Inputs are what only the world gives on the planet: its resource deposits and the fluids of its tiles,
 -- plus what mining its trees, rocks, fish and plants gives, minus anything of that which can be made from the rest.
+-- Eggs are added to the planet they are from, since only enemies give them and no floor has any.
 -- A force unlocks them with what harvests them:
 --   - trees, rocks, fish, plants and resources a character can mine are open from the start
 --   - other resources need a mining drill of their category that the force can build.
 --     Resources mined with a fluid also need that drill to take a fluid, and the mining with fluid research
 --   - the fluid of a tile needs an offshore pump that the force can build
+--   - eggs need the technology that first uses them
 --
 -- This only reads prototypes and forces. unlocks.lua stores the result and keeps it up to date.
 
 ---@class (exact) InputHarvest
----@field method "hand" | "drill" | "pump"
+---@field method "hand" | "drill" | "pump" | "technology"
+---@field technology string? Technology that unlocks it
 ---@field entity string? Entity that is mined for it
 ---@field category string? Resource category a drill needs
 ---@field cost InputCost? Fluid it takes to mine
@@ -50,6 +53,13 @@ local overrides = {
 	-- Ruins and icebergs also give these, which are made things rather than raw materials
 	fulgora = { ["item/iron-stick"] = false },
 	aquilo = { ["item/ice-platform"] = false },
+}
+
+---Items that only enemies give, per planet, with the technology that first uses them
+---@type {[string]: {[string]: string}}
+local enemyItems = {
+	nauvis = { ["biter-egg"] = "biter-egg-handling" },
+	gleba = { ["pentapod-egg"] = "biochamber" },
 }
 
 ---The required fluid of a resource is per this many mining operations
@@ -329,6 +339,17 @@ M.getAll = function(planet)
 			table.insert(sources, source)
 		end
 	end
+
+	-- Added after the rest, so they do not count towards what can be made. Both only exist with Space Age.
+	for name, technology in pairs(enemyItems[planet] or {}) do
+		if prototypes.item[name] and prototypes.technology[technology] then
+			table.insert(sources, {
+				kind = "item",
+				name = name,
+				harvests = { { method = "technology", technology = technology } },
+			})
+		end
+	end
 	table.sort(sources, isBefore)
 	worldSources[planet] = sources
 
@@ -397,6 +418,11 @@ local canHarvest = {
 		end
 
 		return false
+	end,
+
+	technology = function(force, harvest)
+		local technology = force.technologies[harvest.technology]
+		return technology ~= nil and technology.researched
 	end,
 }
 
