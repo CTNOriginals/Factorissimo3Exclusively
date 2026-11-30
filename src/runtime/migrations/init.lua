@@ -15,6 +15,7 @@ local const = require("shared.constants")
 local steps = {
 	require("runtime.migrations.dynamicInputs"),
 	require("runtime.migrations.prefixedStrings"),
+	require("runtime.migrations.planetFloors"),
 }
 
 ---Runs every step after the first `from` ones
