@@ -23,7 +23,7 @@ return function()
 	local space = platform.surface
 	assert(space.map_gen_settings.width > 1000, "the platform is limited to " .. space.map_gen_settings.width)
 	assert(space.count_entities_filtered({ name = "factorissimo3-exclusively-floor-pole" }) == 0, "the platform got a floor")
-	assert(space.count_entities_filtered({ name = "constant-combinator" }) == 0, "the platform got input combinators")
+	assert(space.count_entities_filtered({ name = helpers.inputNames }) == 0, "the platform got input combinators")
 
 	assert(not game.planets["vulcanus"].surface, "vulcanus exists before anyone went there")
 

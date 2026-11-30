@@ -31,14 +31,14 @@ return function()
 	local force = player.force
 	force.research_all_technologies()
 
-	local main = game.surfaces["nauvis"].count_entities_filtered({ name = "constant-combinator" })
+	local main = game.surfaces["nauvis"].count_entities_filtered({ name = helpers.inputNames })
 	local used = {}
 	local targets = {}
 
 	for index, case in ipairs(cases) do
 		if not game.planets[case.planet].surface then
 			local surface = game.planets[case.planet].create_surface()
-			local count = surface.count_entities_filtered({ name = "constant-combinator" })
+			local count = surface.count_entities_filtered({ name = helpers.inputNames })
 			assert(count == main, case.planet .. " has " .. count .. " combinators, the main floor " .. main)
 
 			for _, name in ipairs({ "rocket-silo", "cargo-landing-pad", "heating-tower", "foundry" }) do
@@ -51,7 +51,7 @@ return function()
 		local surface = player.surface
 		used[case.planet] = (used[case.planet] or 0) + 1
 		-- Far apart, so their pipes do not connect
-		local combinator = surface.find_entities_filtered({ name = "constant-combinator" })[used[case.planet] * 5]
+		local combinator = surface.find_entities_filtered({ name = helpers.inputNames })[used[case.planet] * 5]
 
 		local offset = offsets[combinator.direction]
 		local target = assert(surface.create_entity({

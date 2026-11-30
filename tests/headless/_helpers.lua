@@ -2,6 +2,9 @@
 
 local M = {}
 
+-- The input combinators, and their copy for planets with lightning
+M.inputNames = { "constant-combinator", "factorissimo3-exclusively-lightning-proof-input" }
+
 -- The inputs in the picker of the combinator, as "<kind>/<name>" in the order they are listed
 M.pick = function(player, combinator)
 	player.opened = combinator
@@ -47,7 +50,7 @@ end
 M.visit = function(player, planet)
 	local surface = assert(game.planets[planet].surface, planet .. " has no surface")
 	assert(player.teleport({ 0, 0 }, surface), "cannot teleport to " .. planet)
-	return assert(surface.find_entities_filtered({ name = "constant-combinator" })[1], "no combinator on " .. planet)
+	return assert(surface.find_entities_filtered({ name = M.inputNames })[1], "no combinator on " .. planet)
 end
 
 return M

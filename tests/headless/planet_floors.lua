@@ -40,7 +40,7 @@ local function checkFloor(surface)
 
 	local poles = surface.count_entities_filtered({ name = "factorissimo3-exclusively-floor-pole" })
 	assert(poles == 1, name .. ": expected 1 floor pole, found " .. poles)
-	assert(surface.count_entities_filtered({ name = "constant-combinator" }) > 0, name .. ": no input combinators")
+	assert(surface.count_entities_filtered({ name = helpers.inputNames }) > 0, name .. ": no input combinators")
 
 	local natural = surface.find_entities_filtered({ force = { "neutral", "enemy" } })
 	assert(#natural == 0, name .. ": left on the floor is " .. (natural[1] and natural[1].name or ""))
