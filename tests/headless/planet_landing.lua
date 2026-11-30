@@ -11,7 +11,7 @@ return function()
 
 	local player = game.players[1]
 	local force = player.force
-	helpers.researchWithPrerequisites(game.forces.player.technologies["planet-discovery-vulcanus"])
+	helpers.researchWithPrerequisites(force.technologies["planet-discovery-vulcanus"])
 	force.research_all_technologies()
 
 	local platform = force.create_space_platform({
@@ -25,7 +25,7 @@ return function()
 	assert(space.count_entities_filtered({ name = "factorissimo3-exclusively-floor-pole" }) == 0, "the platform got a floor")
 	assert(space.count_entities_filtered({ name = "constant-combinator" }) == 0, "the platform got input combinators")
 
-	assert(not game.planets.vulcanus.surface, "vulcanus exists before anyone went there")
+	assert(not game.planets["vulcanus"].surface, "vulcanus exists before anyone went there")
 
 	local landed = false
 	script.on_event(defines.events.on_cargo_pod_finished_descending, function(event)

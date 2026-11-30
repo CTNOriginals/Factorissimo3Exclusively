@@ -31,7 +31,7 @@ return function()
 	local force = player.force
 	force.research_all_technologies()
 
-	local main = game.surfaces.nauvis.count_entities_filtered({ name = "constant-combinator" })
+	local main = game.surfaces["nauvis"].count_entities_filtered({ name = "constant-combinator" })
 	local used = {}
 	local targets = {}
 

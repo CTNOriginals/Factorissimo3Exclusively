@@ -25,7 +25,7 @@ return function()
 	assert(not offers(player, "nauvis", "item/biter-egg"), "biter eggs are offered at the start")
 
 	helpers.researchWithPrerequisites(technologies["planet-discovery-gleba"])
-	game.planets.gleba.create_surface()
+	game.planets["gleba"].create_surface()
 	assert(not offers(player, "gleba", "item/pentapod-egg"), "pentapod eggs are offered before the biochamber")
 
 	helpers.researchWithPrerequisites(technologies["biochamber"])

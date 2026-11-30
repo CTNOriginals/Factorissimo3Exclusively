@@ -45,7 +45,7 @@ local function checkFloor(surface)
 	local natural = surface.find_entities_filtered({ force = { "neutral", "enemy" } })
 	assert(#natural == 0, name .. ": left on the floor is " .. (natural[1] and natural[1].name or ""))
 
-	local main = game.surfaces.nauvis
+	local main = game.surfaces["nauvis"]
 	assert(surface.map_gen_settings.width == main.map_gen_settings.width, name .. ": the map is not limited")
 	assert(surface.solar_power_multiplier == 1 and surface.get_property("solar-power") == 0, name .. ": has solar power")
 	assert(surface.freeze_daytime == (name ~= "fulgora"), name .. ": daytime is wrong")
@@ -83,7 +83,7 @@ return function()
 	end
 
 	-- Factories on a planet floor work like on the main one
-	local surface = game.planets.vulcanus.surface
+	local surface = game.planets["vulcanus"].surface
 	local factory = assert(surface.create_entity({
 		name = "factory-1",
 		position = { 0, -10 },
