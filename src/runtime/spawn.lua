@@ -1,6 +1,6 @@
 -- Sets the spawn of every force on each factory floor.
 -- The spawn set in the map editor is kept as long as it is on the floor, otherwise config.spawn.position is used.
--- New players also start with cheat mode off.
+-- New players also start with cheat mode off, and respawning on a floor clears it of enemies.
 
 local const = require("shared.constants")
 local config = require("shared.config")
@@ -58,9 +58,39 @@ local function onSurfaceCreated(event)
 	end
 end
 
+---@param surface LuaSurface
+---@return boolean
+local function isFloor(surface)
+	for _, floor in ipairs(planets.floorSurfaces()) do
+		if floor == surface then
+			return true
+		end
+	end
+
+	return false
+end
+
+---A floor has no enemies of its own, so any there hatched from an egg or a captive spawner left to rot.
+---A floor is too small to get away from them, so they would keep killing the player at the spawn until they expire.
+---They still hatch and can kill, but are removed when the player respawns.
+---@param event EventData.on_player_respawned
+local function onPlayerRespawned(event)
+	local player = game.get_player(event.player_index)
+	if not player or not isFloor(player.physical_surface) then
+		return
+	end
+
+	for _, enemy in pairs(player.physical_surface.find_entities_filtered({ force = "enemy" })) do
+		if enemy.valid then
+			enemy.destroy()
+		end
+	end
+end
+
 M.on_init = M.setAll
 M.on_configuration_changed = M.setAll
 M.events = {
+	[defines.events.on_player_respawned] = onPlayerRespawned,
 	[defines.events.on_player_created] = onPlayerCreated,
 	[defines.events.on_force_created] = onForceCreated,
 	[defines.events.on_surface_created] = onSurfaceCreated,
