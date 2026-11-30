@@ -74,8 +74,8 @@ return function()
 		for _, case in ipairs(cases) do
 			local count
 			if case.kind == "item" then
-				count = case.target.get_transport_line(1).get_item_count(case.name)
-					+ case.target.get_transport_line(2).get_item_count(case.name)
+				count = case.target.get_transport_line(defines.transport_line.left_line).get_item_count(case.name)
+					+ case.target.get_transport_line(defines.transport_line.right_line).get_item_count(case.name)
 			else
 				count = case.target.get_fluid_count(case.name)
 			end
