@@ -1,5 +1,8 @@
 ---------------------------------------------------------------------------------------------------
 Version: $(VERSION)
+---------------------------------------------------------------------------------------------------
+Version: 0.5.11
+Date: 2026-11-30
   Bugfixes:
     - Fixed the input picker offering only scrap with Space Age or the Recycler mod. It now offers what the planet of the floor gives, and nothing from other planets.
 ---------------------------------------------------------------------------------------------------
