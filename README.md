@@ -60,7 +60,7 @@ Pumpjacks and offshore pumps unlock the fluids like on Nauvis. No floor has enem
 - Biter eggs are an input once biter egg handling is researched. It normally asks for a captured nest, and is researched as soon as its prerequisites are.
 - Pentapod eggs are an input once the biochamber is researched.
 
-Eggs still hatch. Mind what happens to them when their belt backs up.
+Eggs still hatch, also on a belt that backs up, and what comes out can kill you. A floor is too small to get away from it, so respawning on a floor removes the enemies there, including a nest left by a captive spawner that rotted.
 
 ## Updating
 
