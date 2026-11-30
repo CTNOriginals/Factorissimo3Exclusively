@@ -9,6 +9,7 @@ Version: $(VERSION)
     - Biter egg handling is researched as soon as its prerequisites are, since there is no nest to capture.
     - Space Age: lightning leaves the floor pole and the input combinators alone on Fulgora.
     - Planets that were reached before this version get their floor on loading, keeping what was built there.
+    - The scenario is no longer marked as multiplayer compatible, since it has not been tested in multiplayer.
 ---------------------------------------------------------------------------------------------------
 Version: 0.5.14
 Date: 2026-11-30
