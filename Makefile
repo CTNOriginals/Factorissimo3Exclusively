@@ -72,6 +72,18 @@ pull: ##@map Copy the map saved by the map editor back into src, leaving the scr
 	@echo Pulling the map from $(SCENARIO_EDIT_DIR)
 	$(foreach file,$(MAP_FILES),cp "$(SCENARIO_EDIT_DIR)/$(file)" "$(SCENARIO_SRC)/$(file)";)
 
+# factorio-headless runs from its submodule, which compiles it on the first run and reads .env itself.
+# It runs from inside the submodule, so the mod is found from the folder above it.
+HEADLESS_DIR:=.factorio-headless
+
+.PHONY: headless test
+
+headless: ##@test Open the factorio-headless shell to run tests and a server
+	$(MAKE) -C "$(HEADLESS_DIR)" run args=shell
+
+test: ##@test Run all the headless tests
+	$(MAKE) -C "$(HEADLESS_DIR)" run args=test
+
 PACKAGE_DIR:=build
 PACKAGE_NAME:=$(PROJECT_NAME)_$(VERSION)
 
