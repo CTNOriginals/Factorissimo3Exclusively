@@ -104,7 +104,7 @@ The tests in `tests/headless` run the scenario headless with [factorio-headless]
 | -------------------------------------------- | ---------------------------------------------------------------------- |
 | `src/scenario.lua`, `src/runtime`, `src/shared` | All the code                                                        |
 | `src/locale`                                 | The strings of the mod                                                 |
-| `src/data.lua`                               | The prototypes                                                         |
+| `src/data.lua`, `src/data-final-fixes.lua`    | The prototypes, and what lightning leaves alone                        |
 | `src/scenarios/factorissimo3-exclusively`    | The scenario: a loader, the map, the preview image and its own strings |
 
 A save keeps a copy of the scenario's scripts and locale, which updating the mod leaves as they were. So the scenario's `control.lua` only runs `src/scenario.lua`, and all code lives outside of the scenario folder. Keep it that way, anything else in there is stuck in the games already started. Saved games require `scenario.lua` by its path, so it does not move or get renamed.
@@ -156,7 +156,7 @@ Inside the editor, these commands set up the map:
 - Solar panels only work after the greenhouse upgrade, which only exists with Space Age, like inside Factorissimo's factories. Factories built on the floor then get a quarter of the planet's solar power instead of half. This includes portable solar panels in armor, see Optional mods above.
 - Space Age is covered by the headless tests, but has not been played through by hand.
 - On Aquilo the floor freezes like the planet around it would, so buildings on it need heat.
-- On Fulgora lightning strikes the floor as it does outside, so it needs lightning protection like any base there.
+- On Fulgora lightning strikes the floor as it does outside, so what you build needs lightning protection like any base there. Only the floor pole and the input combinators are left alone.
 - Not tested in multiplayer.
 - Inputs always feed normal quality resources.
 - Fluid resources that take a fluid to mine are fed for free. The base game has none.
