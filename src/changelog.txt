@@ -1,5 +1,6 @@
 ---------------------------------------------------------------------------------------------------
-Version: $(VERSION)
+Version: 0.6.0
+Date: 2026-12-01
   Major Features:
     - Space Age: every planet gets a factory floor of its own, with nothing outside of it, when you first get there. Its input picker offers that planet's resources. Space platforms work as usual.
     - Space Age: biter eggs and pentapod eggs can be fed in, since there are no nests to get them from.
