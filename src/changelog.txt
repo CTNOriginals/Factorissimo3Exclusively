@@ -1,5 +1,8 @@
 ---------------------------------------------------------------------------------------------------
 Version: $(VERSION)
+  Changes:
+    - Added space-age as an optional dependency.
+    - Marked PersonalTransformer2 as a recommended dependency
 ---------------------------------------------------------------------------------------------------
 Version: 0.6.0
 Date: 2026-12-01
