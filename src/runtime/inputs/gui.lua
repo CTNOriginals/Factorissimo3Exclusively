@@ -3,6 +3,7 @@
 
 local const = require("shared.constants")
 local combinator = require("runtime.inputs.combinator")
+local planets = require("shared.planets")
 local unlocks = require("runtime.inputs.unlocks")
 
 local M = {}
@@ -87,12 +88,13 @@ local function addChoice(parent, kind, name)
 end
 
 ---@param parent LuaGuiElement
----@param force LuaForce
+---@param entity LuaEntity The combinator that the choices are for
 ---@return LuaGuiElement
-local function buildChoices(parent, force)
+local function buildChoices(parent, entity)
 	local choices = parent.add({ type = "table", style = "filter_slot_table", column_count = 8 })
 
-	for _, source in ipairs(unlocks.list(force)) do
+	local force = entity.force --[[@as LuaForce]]
+	for _, source in ipairs(unlocks.list(force, planets.ofSurface(entity.surface))) do
 		addChoice(choices, source.kind, source.name)
 	end
 
@@ -146,7 +148,7 @@ local function setSignal(player, entity, kind, name)
 	end
 
 	if not kind or not name then
-		combinator.clearAllowedSignals(section, entity.force --[[@as LuaForce]])
+		combinator.clearAllowedSignals(section, entity)
 		return
 	end
 
@@ -230,7 +232,7 @@ M.open = function(player, entity)
 		frame = frame,
 		combinator = entity,
 		switch = switch,
-		choices = buildChoices(content, entity.force --[[@as LuaForce]]),
+		choices = buildChoices(content, entity),
 	}
 	getStorage()[player.index] = gui
 

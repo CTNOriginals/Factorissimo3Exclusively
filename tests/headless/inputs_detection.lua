@@ -34,7 +34,10 @@ return function()
 	-- Water and crude oil are only listed if emptying their barrels does not count as a recipe that makes them
 	player.force.research_all_technologies()
 	local all = pick(player, combinator)
-	expected = "item/wood item/coal item/stone item/iron-ore item/copper-ore item/uranium-ore item/raw-fish fluid/water fluid/crude-oil"
+	-- Space Age adds biter eggs, which no nest is there to give
+	local eggs = script.active_mods["space-age"] and " item/biter-egg" or ""
+	expected = "item/wood item/coal item/stone item/iron-ore item/copper-ore item/uranium-ore item/raw-fish" .. eggs
+		.. " fluid/water fluid/crude-oil"
 	assert(all == expected, "with everything researched: " .. all)
 
 	log("HEADLESS TEST choices: " .. all)

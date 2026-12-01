@@ -1,4 +1,5 @@
 {
   "tests": "tests/headless",
-  "deploy": ["make", "deploy", "FACTORIO_MOD_DIR={mods}"]
+  "deploy": ["make", "deploy", "FACTORIO_MOD_DIR={mods}"],
+  "ticks": 3000
 }

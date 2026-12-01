@@ -12,6 +12,11 @@ M.voidTile = "out-of-map"
 -- Inputs
 
 M.inputEntity = "constant-combinator"
+---The input on planets with lightning, a copy of the constant combinator that lightning leaves alone,
+---defined in data.lua
+M.lightningProofInput = M.name .. "-lightning-proof-input"
+---Every entity that is an input
+M.inputEntities = { M.inputEntity, M.lightningProofInput }
 
 ---Entity types an input can feed, per signal type.
 ---Item targets are fed on transport lines 1 and 2, which every type listed here has.

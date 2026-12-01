@@ -1,5 +1,16 @@
 ---------------------------------------------------------------------------------------------------
 Version: $(VERSION)
+  Major Features:
+    - Space Age: every planet gets a factory floor of its own, with nothing outside of it, when you first get there. Its input picker offers that planet's resources. Space platforms work as usual.
+    - Space Age: biter eggs and pentapod eggs can be fed in, since there are no nests to get them from.
+  Changes:
+    - Resource deposits and tile fluids are always offered, also when a recipe can make them.
+    - Lava, heavy oil and ammoniacal solution feed as fast as an offshore pump.
+    - Biter egg handling is researched as soon as its prerequisites are, since there is no nest to capture.
+    - Space Age: lightning leaves the floor pole and the input combinators alone on Fulgora.
+    - Planets that were reached before this version get their floor on loading, keeping what was built there.
+    - When you respawn on a floor, the enemies that hatched there are removed, so they cannot keep killing you.
+    - The scenario is no longer marked as multiplayer compatible, since it has not been tested in multiplayer.
 ---------------------------------------------------------------------------------------------------
 Version: 0.5.14
 Date: 2026-11-30

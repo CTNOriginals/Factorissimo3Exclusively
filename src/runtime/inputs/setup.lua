@@ -48,6 +48,19 @@ local function isWallGap(surface, position, tileName, side)
 	return true
 end
 
+---The entity that inputs on the surface are
+---@param surface LuaSurface
+---@return string
+local function getInputName(surface)
+	return config.floor.lightningPlanets[surface.name] and const.lightningProofInput or const.inputEntity
+end
+
+---@param entity LuaEntity
+local function lock(entity)
+	entity.destructible = false
+	entity.minable_flag = false
+end
+
 ---Places a locked input combinator on the tile if it has none yet
 ---@param surface LuaSurface
 ---@param force LuaForce
@@ -56,12 +69,12 @@ end
 ---@return boolean placed
 local function tryPlace(surface, force, tilePosition, direction)
 	local position = { x = tilePosition.x + 0.5, y = tilePosition.y + 0.5 }
-	if surface.count_entities_filtered({ position = position, name = const.inputEntity }) > 0 then
+	if surface.count_entities_filtered({ position = position, name = const.inputEntities }) > 0 then
 		return false
 	end
 
 	local entity = surface.create_entity({
-		name = const.inputEntity,
+		name = getInputName(surface),
 		position = position,
 		direction = direction,
 		force = force,
@@ -70,9 +83,36 @@ local function tryPlace(surface, force, tilePosition, direction)
 		return false
 	end
 
-	entity.destructible = false
-	entity.minable_flag = false
+	lock(entity)
 	return true
+end
+
+---Replaces the inputs of the surface that are not the entity they should be, keeping their settings and wires
+---@param surface LuaSurface
+M.replaceInputs = function(surface)
+	local name = getInputName(surface)
+
+	for _, old in pairs(surface.find_entities_filtered({ name = const.inputEntities })) do
+		local position = old.position
+		local isInput = getTileName(surface, { x = math.floor(position.x), y = math.floor(position.y) }) == const.voidTile
+		local new = isInput and old.name ~= name and surface.create_entity({
+			name = name,
+			position = position,
+			direction = old.direction,
+			force = old.force,
+		})
+
+		if new then
+			new.copy_settings(old)
+			for id, connector in pairs(old.get_wire_connectors(false)) do
+				for _, connection in pairs(connector.connections) do
+					new.get_wire_connector(id, true).connect_to(connection.target, false, connection.origin)
+				end
+			end
+			lock(new)
+			old.destroy()
+		end
+	end
 end
 
 ---Places input combinators behind every gap within config.setupRadius of the center

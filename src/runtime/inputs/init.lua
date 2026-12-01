@@ -3,7 +3,8 @@
 -- The first unlocked signal in the first section is fed into the entity the combinator faces:
 -- items onto a belt, fluids into a pipe. Some resources also cost a fluid to bring in (see cost.lua).
 -- Opening an input combinator shows a custom gui with only the unlocked resources (see gui.lua).
--- Which resources those are depends on the research of the force (see sources.lua and unlocks.lua).
+-- Which resources those are depends on the planet of the combinator and the research of the force
+-- (see sources.lua and unlocks.lua).
 -- A combinator is sorted when it is changed in that gui, its gui is closed, settings are pasted onto it,
 -- or an undo/redo is applied:
 --   active  - has a signal and a target, fed every config.feedInterval ticks
@@ -15,6 +16,7 @@ local config = require("shared.config")
 local utils = require("shared.utils")
 local combinator = require("runtime.inputs.combinator")
 local inputCost = require("runtime.inputs.cost")
+local planets = require("shared.planets")
 local unlocks = require("runtime.inputs.unlocks")
 local gui = require("runtime.inputs.gui")
 local setup = require("runtime.inputs.setup")
@@ -99,7 +101,8 @@ local function sortInput(entity)
 	combinator.removeInvalidSignals(behavior)
 
 	local kind, name = combinator.getSelectedSignal(behavior)
-	local unlocked = kind and name and unlocks.get(entity.force --[[@as LuaForce]], kind, name) or nil
+	local planet = planets.ofSurface(entity.surface)
+	local unlocked = kind and name and unlocks.get(entity.force --[[@as LuaForce]], planet, kind, name) or nil
 	local cost = unlocked and unlocked.cost or nil
 
 	-- Kept while the combinator is switched off, so the fluid in the pipe is not lost
@@ -140,7 +143,7 @@ local function scanAll()
 	storage.inputs = { active = {}, waiting = {}, costPipes = getStorage().costPipes }
 
 	for _, surface in pairs(game.surfaces) do
-		for _, entity in pairs(surface.find_entities_filtered({ name = const.inputEntity })) do
+		for _, entity in pairs(surface.find_entities_filtered({ name = const.inputEntities })) do
 			if combinator.isInput(entity) then
 				sortInput(entity)
 			end
