@@ -32,7 +32,7 @@ For uranium ore, also deliver sulfuric acid: pipes are built around the combinat
 
 ### Unlocking resources
 
-The list is worked out from the game's prototypes, per planet, so resources that other mods add follow the same rules. A planet gives its resource deposits and the fluids of its tiles, plus what its trees, rocks, fish and plants give that cannot be made from the rest. A few exceptions are listed at the top of [`runtime/inputs/sources.lua`](https://github.com/CTNOriginals/Factorissimo3Exclusively/blob/stable/src/runtime/inputs/sources.lua).
+The list is worked out from the game's prototypes, per planet, so resources that other mods add follow the same rules. A planet gives its resource deposits and the fluids of its tiles, plus what its trees, rocks, fish and plants give that cannot be made from the rest.
 
 | Resource                                       | Unlocks with                                                         |
 | ---------------------------------------------- | -------------------------------------------------------------------- |
