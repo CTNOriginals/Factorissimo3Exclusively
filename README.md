@@ -41,7 +41,7 @@ Mining is impossible in here, so a technology that asks for something to be mine
 
 ### Space Age
 
-Space Age is playable, and is still being tested for bugs.
+Space Age is playable, and is still being tested to make sure there are no issues.
 
 A planet gets its floor when you first get there, with nothing outside of it, like the one you start on. The lights and greenhouse upgrades apply to every floor, except that Fulgora keeps its day and night, so lightning still powers it. Space platforms are left as the game makes them.
 
