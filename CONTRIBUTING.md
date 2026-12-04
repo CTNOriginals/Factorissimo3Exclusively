@@ -35,6 +35,22 @@ Keep the amount of changed files in one single commit as low as possible.
 Always add a clear title to the commit that describes the change nicely and is not too generic, so it can be found in a huge list of other commits that may or may not be generic.
 The title of the commit should be no longer than 40 characters at most (with some edge cases of course).
 
+Every title has a type and a scope, written as `type(scope): lowercase subject`, for example `docs(readme): mid-game screenshot`.
+The scope is the part of the project that the commit changes, like `readme`, `inputs` or `make`.
+
+| Type     | Used for                                      |
+| -------- | --------------------------------------------- |
+| `feat`   | A new feature                                 |
+| `func`   | New or changed behaviour of the mod           |
+| `fix`    | A bug fix                                     |
+| `refac`  | Restructuring that does not change behaviour  |
+| `create` | Adding a new file or part of the project      |
+| `edit`   | Changing existing content, like the map       |
+| `docs`   | Documentation and the changelog               |
+| `test`   | Tests                                         |
+| `revert` | Undoing an earlier commit                     |
+| `misc`   | Anything else                                 |
+
 Describe the changes you make to the project clearly and in a concise way in the description of each commit you push.
 Try to include issue references in the description that point to related issues once it also comes up in the description, for example: "The bug that was not a feature #123 has been patched".
 
