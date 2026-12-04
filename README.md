@@ -28,7 +28,7 @@ Uranium ore also needs sulfuric acid, like mining it does. Picking it builds pip
 
 ### Unlocking resources
 
-The list is worked out from the game's prototypes, per planet, so resources that other mods add follow the same rules. A planet gives its resource deposits and the fluids of its tiles, plus what its trees, rocks, fish and plants give that cannot be made from the rest.
+The list of resources is worked out from the game's prototypes, per planet, so resources that other mods add follow the same rules. A planet gives its resource deposits and the fluids of its tiles, plus what its trees, rocks, fish and plants give that cannot be made from the rest.
 
 | Resource                                       | Unlocks with                                                         |
 | ---------------------------------------------- | -------------------------------------------------------------------- |
@@ -50,18 +50,18 @@ The floors share the dangers of their planet:
 - On Aquilo the floor freezes like the planet around it would, so buildings on it need heat.
 - On Fulgora lightning strikes the floor as it does outside, so what you build needs lightning protection like any base there. Only the floor pole and the input combinators are left alone.
 
-| Planet   | Inputs                                                                                                  |
+| Planet   | Resources                                                                                               |
 | -------- | ------------------------------------------------------------------------------------------------------- |
 | Nauvis   | The table above, and biter eggs                                                                         |
 | Vulcanus | Coal, calcite, tungsten ore, stone, iron ore, copper ore, carbon, sulfur, sulfuric acid, lava           |
-| Gleba    | Stone, wood, iron ore, copper ore, yumako, jellynut, water, and pentapod eggs                           |
+| Gleba    | Stone, wood, iron ore, copper ore, yumako, jellynut, water, pentapod eggs                               |
 | Fulgora  | Scrap, heavy oil                                                                                        |
 | Aquilo   | Ice, lithium, crude oil, lithium brine, fluorine, ammoniacal solution                                   |
 
 Pumpjacks and offshore pumps unlock the fluids like on Nauvis. No floor has enemies, so:
 
-- Biter eggs are an input once biter egg handling is researched. It normally asks for a captured nest, and is researched as soon as its prerequisites are.
-- Pentapod eggs are an input once the biochamber is researched.
+- Biter eggs can be picked once biter egg handling is researched. It normally asks for a captured nest, and is researched as soon as its prerequisites are.
+- Pentapod eggs can be picked once the biochamber is researched.
 
 Eggs still hatch, also on a belt that backs up, and what comes out can kill you. A floor is too small to get away from it, so respawning on a floor removes the enemies there, including a nest left by a captive spawner that rotted.
 
@@ -71,12 +71,12 @@ Update the mod and load your game: the scripts run from the mod, and the game is
 
 ## Optional mods
 
-- [Personal Transformer2](https://mods.factorio.com/mod/PersonalTransformer2) charges armor from the power network you stand in, on the main floor and inside factories. Portable solar panels do not work in here, so this is the way to power armor. It unlocks with chemical science.
+- [Personal Transformer2](https://mods.factorio.com/mod/PersonalTransformer2) charges armor from the power network you stand in, on the main floor and inside factories. Portable solar panels do not work in here without the greenhouse upgrade (see Known issues), so this is another way to power armor. It unlocks with chemical science.
 
 ## Known issues
 
 - The main floor imitates a factory but is not one: it follows the lights and greenhouse upgrades, but does not get the construction robots Factorissimo gives its factories.
-- Solar panels only work after the greenhouse upgrade, which only exists with Space Age, like inside Factorissimo's factories. Factories built on the floor then get a quarter of the planet's solar power instead of half. This includes portable solar panels in armor, see Optional mods above.
+- Solar panels only work after the greenhouse upgrade, which only exists with Space Age, like inside Factorissimo's factories. Factories built on the floor then get a quarter of the planet's solar power instead of half. This includes portable solar panels in armor.
 - Inputs always feed normal quality resources.
 - Fluid resources that take a fluid to mine are fed for free. The base game has none.
 - The unlocked resources are updated when research changes, so a recipe that another script enables on its own is only picked up with the next research.
