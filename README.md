@@ -12,13 +12,9 @@ Screenshots of the scenario, at the start, early in the game and mid-game (click
 
 - Start on a floor that copies the biggest factory building, with nothing else in the world
 - Factories built on that floor need no recursion research, since it is not a real factory. Deeper nesting follows Factorissimo's rules
-- Resources come in through the gaps in the walls, chosen with the combinator just outside each gap
-- Items are fed onto belts, fluids into pipes
-- A picker that only offers what the planet you are on gives, anything else is cleared from the combinators
-- Resources unlock with the building that would harvest them
-- Uranium ore needs sulfuric acid, like mining it does: picking it builds pipes around the combinator to deliver it to
-- Research that normally needs something mined, like oil processing, is done as soon as its resource unlocks
-- With Space Age, every planet has a floor of its own with its own resources, and space platforms work as usual
+- Resources come in through the gaps in the walls, and unlock as you progress
+- With Space Age, every planet has a floor of its own with its own resources
+- Works in multiplayer
 
 ## Usage
 
