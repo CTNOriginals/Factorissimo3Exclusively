@@ -3,6 +3,7 @@ Version: $(VERSION)
   Changes:
     - Added a mid-game screenshot to the README.
     - The scenario is marked as multiplayer compatible, now that it has been tested with multiple players.
+    - Tidied up the README, and moved the development instructions to CONTRIBUTING.md on GitHub.
 ---------------------------------------------------------------------------------------------------
 Version: 0.6.4
 Date: 2026-12-02
