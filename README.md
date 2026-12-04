@@ -74,7 +74,7 @@ Update the mod and load your game: the scripts run from the mod, and the game is
 
 - The main floor imitates a factory but is not one: it follows the lights and greenhouse upgrades, but does not get the construction robots Factorissimo gives its factories.
 - Solar panels only work after the greenhouse upgrade, which only exists with Space Age, like inside Factorissimo's factories. Factories built on the floor then get a quarter of the planet's solar power instead of half. This includes portable solar panels in armor, see Optional mods above.
-- Space Age is covered by the headless tests, but has not been played through by hand.
+- Space Age is currently being tested, and seems to be very playable for the most part already.
 - On Aquilo the floor freezes like the planet around it would, so buildings on it need heat.
 - On Fulgora lightning strikes the floor as it does outside, so what you build needs lightning protection like any base there. Only the floor pole and the input combinators are left alone.
 - Inputs always feed normal quality resources.
