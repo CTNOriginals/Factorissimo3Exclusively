@@ -66,8 +66,6 @@ Eggs still hatch, also on a belt that backs up, and what comes out can kill you.
 
 Update the mod and load your game: the scripts run from the mod, and the game is brought up to date on loading. If something seems to have been missed, an admin can run `/f3e-resync` to do that again.
 
-Games started on version 0.4.9 or earlier keep working, but a save keeps its own copy of the scripts it was started with, so they do not get new features.
-
 ## Optional mods
 
 - [Personal Transformer2](https://mods.factorio.com/mod/PersonalTransformer2) charges armor from the power network you stand in, on the main floor and inside factories. Portable solar panels do not work in here, so this is the way to power armor. It unlocks with chemical science.
