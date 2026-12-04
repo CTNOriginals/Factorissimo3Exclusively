@@ -23,12 +23,12 @@ Screenshots of the scenario, at the start, early in the game and mid-game (click
 ## Usage
 
 1. Start a new game from the **Factorissimo 3 Exclusively** scenario
-2. Place a belt or pipe on a gap in the factory wall
-3. Open the combinator just outside that gap and pick an ore or fluid
+2. Place a belt on a gap in the factory wall for items, or a pipe for fluids
+3. Open the combinator just outside that gap and pick a resource
 
-Switch the combinator off or clear it to stop the input.
+Switch the combinator off or clear it to stop the input. The picker only offers what the planet you are on gives, and anything else is cleared from the combinators.
 
-For uranium ore, also deliver sulfuric acid: pipes are built around the combinator, with a pipe to ground on each side facing the factory. Connect to either one with a pipe to ground inside the wall. Every ore that comes in uses 1 acid.
+Uranium ore also needs sulfuric acid, like mining it does. Picking it builds pipes around the combinator, with a pipe to ground on each side facing the factory. Connect to either one with a pipe to ground inside the wall. Every ore that comes in uses 1 acid.
 
 ### Unlocking resources
 
