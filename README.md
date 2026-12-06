@@ -77,11 +77,7 @@ Update the mod and load your game: the scripts run from the mod, and the game is
 
 - The main floor imitates a factory but is not one: it follows the lights upgrade, but does not get the construction robots Factorissimo gives its factories.
 - Solar panels work on the floor, but inside the factories built on it they only work after the greenhouse upgrade, which only exists with Space Age. This includes portable solar panels in armor.
-- Inputs always feed normal quality resources.
-- Fluid resources that take a fluid to mine are fed for free. The base game has none.
 - The unlocked resources are updated when research changes, so a recipe that another script enables on its own is only picked up with the next research.
-- Splitters on a wall gap are not fed, use a belt, underground belt or loader instead.
-- Two uranium inputs only a few tiles apart can end up sharing their sulfuric acid, since the pipes behind them connect.
 - A combinator without a resource is only picked up again when its window is closed, so a resource set on it some other way (by a script or a logistic group edit) is not fed until then.
 
 ## AI disclosure
