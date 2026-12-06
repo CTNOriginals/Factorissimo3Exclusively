@@ -1,5 +1,6 @@
 ---------------------------------------------------------------------------------------------------
-Version: $(VERSION)
+Version: 0.6.34
+Date: 2026-12-06
   Changes:
     - Solar panels work on the floors, with the solar power of their planet, instead of only after the greenhouse upgrade. This also gives Vulcanus a way to start power.
 ---------------------------------------------------------------------------------------------------
