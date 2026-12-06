@@ -43,7 +43,7 @@ Mining is impossible in here, so a technology that asks for something to be mine
 
 Space Age is playable, and is still being tested to make sure there are no issues.
 
-A planet gets its floor when you first get there, with nothing outside of it, like the one you start on. The lights and greenhouse upgrades apply to every floor, except that Fulgora keeps its day and night, so lightning still powers it. Space platforms are left as the game makes them.
+A planet gets its floor when you first get there, with nothing outside of it, like the one you start on. The lights upgrade applies to every floor, except that Fulgora keeps its day and night, so lightning still powers it. Space platforms are left as the game makes them.
 
 The floors share the dangers of their planet:
 
@@ -71,12 +71,12 @@ Update the mod and load your game: the scripts run from the mod, and the game is
 
 ## Optional mods
 
-- [Personal Transformer2](https://mods.factorio.com/mod/PersonalTransformer2) charges armor from the power network you stand in, on the main floor and inside factories. Portable solar panels do not work in here without the greenhouse upgrade (see Known issues), so this is another way to power armor. It unlocks with chemical science.
+- [Personal Transformer2](https://mods.factorio.com/mod/PersonalTransformer2) charges armor from the power network you stand in, on the main floor and inside factories. Portable solar panels do not work inside factories without the greenhouse upgrade (see Known issues), so this is another way to power armor there. It unlocks with chemical science.
 
 ## Known issues
 
-- The main floor imitates a factory but is not one: it follows the lights and greenhouse upgrades, but does not get the construction robots Factorissimo gives its factories.
-- Solar panels only work after the greenhouse upgrade, which only exists with Space Age, like inside Factorissimo's factories. Factories built on the floor then get a quarter of the planet's solar power instead of half. This includes portable solar panels in armor.
+- The main floor imitates a factory but is not one: it follows the lights upgrade, but does not get the construction robots Factorissimo gives its factories.
+- Solar panels work on the floor, but inside the factories built on it they only work after the greenhouse upgrade, which only exists with Space Age. This includes portable solar panels in armor.
 - Inputs always feed normal quality resources.
 - Fluid resources that take a fluid to mine are fed for free. The base game has none.
 - The unlocked resources are updated when research changes, so a recipe that another script enables on its own is only picked up with the next research.

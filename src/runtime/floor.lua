@@ -4,8 +4,7 @@
 --
 -- It copies the shape of a Factorissimo factory in its own colours: the walls and their gaps, and the entrance
 -- as a wall platform that holds the power pole. It imitates what Factorissimo does inside its factories:
--- one power pole that powers the whole floor, darkness until the lights upgrade
--- and no solar power until the greenhouse upgrade.
+-- one power pole that powers the whole floor and darkness until the lights upgrade.
 --
 -- With Space Age, every other planet gets the same floor when its surface is created.
 -- Space platforms are left as the game makes them.
@@ -170,24 +169,14 @@ local function hasResearched(force, name)
 	return technology ~= nil and technology.researched
 end
 
----Solar power of the surface as its planet defines it.
----Read from the prototype, since the map can be saved with the property already changed by this script.
----@param surface LuaSurface
----@return number
-local function getBaseSolarPower(surface)
-	local properties = surface.planet and surface.planet.prototype.surface_properties
-	return properties and properties["solar-power"] or prototypes.surface_property["solar-power"].default_value
-end
-
----Applies the lights and greenhouse upgrades to every floor, like Factorissimo does inside its factories
-local function applyUpgrades()
+---Applies the lights upgrade to every floor, like Factorissimo does inside its factories
+local function applyLights()
 	local force = game.forces[config.floor.force]
 	if not force then
 		return
 	end
 
 	local hasLights = hasResearched(force, const.factorissimo.lightsTechnology)
-	local hasGreenhouse = hasResearched(force, const.factorissimo.greenhouseTechnology)
 
 	for _, surface in ipairs(planets.floorSurfaces()) do
 		if config.floor.lightningPlanets[surface.name] then
@@ -196,8 +185,6 @@ local function applyUpgrades()
 			surface.daytime = hasLights and 1 or 0.5
 			surface.freeze_daytime = true
 		end
-
-		surface.set_property("solar-power", hasGreenhouse and getBaseSolarPower(surface) / 2 or 0)
 	end
 end
 
@@ -243,7 +230,7 @@ M.buildMissing = function()
 		end
 	end
 
-	applyUpgrades()
+	applyLights()
 end
 
 -- Events
@@ -256,7 +243,7 @@ local function onSurfaceCreated(event)
 	end
 
 	buildPlanetFloor(surface)
-	applyUpgrades()
+	applyLights()
 	-- Reaching a planet completes the technologies that ask for mining on it
 	unlocks.updateAll()
 end
@@ -264,13 +251,13 @@ end
 ---@param event EventData.on_research_finished | EventData.on_research_reversed
 local function onResearchChanged(event)
 	local name = event.research.name
-	if name == const.factorissimo.lightsTechnology or name == const.factorissimo.greenhouseTechnology then
-		applyUpgrades()
+	if name == const.factorissimo.lightsTechnology then
+		applyLights()
 	end
 end
 
-M.on_init = applyUpgrades
-M.on_configuration_changed = applyUpgrades
+M.on_init = applyLights
+M.on_configuration_changed = applyLights
 M.events = {
 	[defines.events.on_surface_created] = onSurfaceCreated,
 	[defines.events.on_research_finished] = onResearchChanged,
