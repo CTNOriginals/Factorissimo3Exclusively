@@ -87,6 +87,5 @@ M.floorPole = M.name .. "-floor-pole"
 
 M.factorissimo = {}
 M.factorissimo.lightsTechnology = "factory-interior-upgrade-lights"
-M.factorissimo.greenhouseTechnology = "factory-upgrade-greenhouse"
 
 return M
