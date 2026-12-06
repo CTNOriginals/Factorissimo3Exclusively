@@ -36,7 +36,7 @@ M.setupRadius = 64
 M.floor = {
 	---Surface of the main floor, on the planet the scenario starts on
 	surface = "nauvis",
-	---Force whose research decides the lights and greenhouse upgrades of the floors, and who owns their combinators
+	---Force whose research decides the lights upgrade of the floors, and who owns their combinators
 	force = "player",
 	---Planets with lightning. Their day and night keep running, whatever the lights upgrade, since lightning
 	---only strikes at night and is what powers them, and their inputs are ones that lightning leaves alone

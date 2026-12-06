@@ -47,7 +47,7 @@ local function checkFloor(surface)
 
 	local main = game.surfaces["nauvis"]
 	assert(surface.map_gen_settings.width == main.map_gen_settings.width, name .. ": the map is not limited")
-	assert(surface.solar_power_multiplier == 1 and surface.get_property("solar-power") == 0, name .. ": has solar power")
+	assert(surface.solar_power_multiplier == 1 and surface.get_property("solar-power") > 0, name .. ": has no solar power")
 	assert(surface.freeze_daytime == (name ~= "fulgora"), name .. ": daytime is wrong")
 end
 
@@ -75,15 +75,11 @@ return function()
 	end
 
 	force.research_all_technologies()
-	-- The lights and greenhouse upgrades reach every floor
-	local greenhouse = technologies["factory-upgrade-greenhouse"]
+	-- The lights upgrade reaches every floor
 	for planet in pairs(expected) do
 		local surface = game.planets[planet].surface
 		if planet ~= "fulgora" then
 			assert(surface.daytime == 1, planet .. " is not lit, daytime " .. surface.daytime)
-		end
-		if greenhouse and greenhouse.researched then
-			assert(surface.get_property("solar-power") > 0, planet .. " has no solar power after the greenhouse")
 		end
 	end
 

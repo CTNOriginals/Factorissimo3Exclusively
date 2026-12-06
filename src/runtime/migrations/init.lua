@@ -16,6 +16,7 @@ local steps = {
 	require("runtime.migrations.dynamicInputs"),
 	require("runtime.migrations.prefixedStrings"),
 	require("runtime.migrations.planetFloors"),
+	require("runtime.migrations.solarPower"),
 }
 
 ---Runs every step after the first `from` ones
